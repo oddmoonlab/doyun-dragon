@@ -1690,7 +1690,7 @@ function settingsScreen(){
 // ================= 시작 =================
 load();
 titleScreen();
-if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+if('serviceWorker' in navigator && location.protocol==='https:'){ let had=!!navigator.serviceWorker.controller, reloaded=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had&&!reloaded){ reloaded=true; save(); location.reload(); } }); navigator.serviceWorker.register('sw.js').then(r=>{ try{r.update();}catch(e){} }).catch(()=>{}); }
 
 </script>
 </body>
