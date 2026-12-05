@@ -317,6 +317,13 @@ b{color:#ffe066}
 .wmsg.talkb b{color:#c2255c}.wmsg.talkb .qtag{color:#111}
 .wmsg.talkb::after{content:'';position:absolute;left:calc(50% + var(--tail,0px));bottom:-18px;transform:translateX(-50%);border:12px solid transparent;border-top:16px solid #000}
 .wmsg.talkb.below{margin:14px 0 0}.wmsg.talkb.below::after{bottom:auto;top:-28px;border-top-color:transparent;border-bottom:16px solid #000}
+.bpop{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:12;background:#fff;color:#111;border:4px solid #222;outline:3px solid var(--pc,#ffd43b);border-radius:12px;padding:.35em 1.1em;font-size:1.5rem;font-weight:900;white-space:nowrap;box-shadow:0 5px 0 rgba(0,0,0,.35);pointer-events:none;animation:bpop 1.4s ease-out forwards}
+.bpop small{font-size:.65em;color:#555;margin-left:.3em}
+@keyframes bpop{0%{transform:translateX(-50%) scale(.3);opacity:0}12%{transform:translateX(-50%) scale(1.12);opacity:1}20%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-12px)}}
+.fx.shieldbubble{border-radius:50%;border:5px solid var(--c);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(255,255,255,.08) 40%,transparent 60%),radial-gradient(transparent 55%,var(--c) 100%);box-shadow:0 0 22px var(--c),inset 0 0 22px var(--c);opacity:.9;animation:shieldb 1.05s ease-out forwards}
+@keyframes shieldb{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}18%{transform:translate(-50%,-50%) scale(1.1);opacity:.95}30%{transform:translate(-50%,-50%) scale(1)}70%{opacity:.85}100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+.fx.crystal{width:22px;transform:translate(-50%,-100%) scaleY(0);transform-origin:bottom;clip-path:polygon(50% 0,100% 30%,80% 100%,20% 100%,0 30%);background:linear-gradient(90deg,#c5f6fa,#66fcf1 45%,#1098ad);filter:drop-shadow(0 0 8px #66fcf1);animation:crystal .75s ease-out forwards}
+@keyframes crystal{0%{transform:translate(-50%,-100%) scaleY(0)}30%{transform:translate(-50%,-100%) scaleY(1.1)}70%{opacity:1;transform:translate(-50%,-100%) scaleY(1)}100%{opacity:0;transform:translate(-50%,-100%) scaleY(1)}}
 </style>
 </head>
 <body>
@@ -2379,7 +2386,7 @@ function onAnswer(ok,q){
   let blocked=false, why='';
   if(B.shield){ B.shield=false; blocked=true; why='🦜 앵무새가 막아 줬어요! 하트는 그대로예요.'; }
   else if(Math.random()*100 < blockPct()){ blocked=true; why='🛡️ 막아서 하트는 그대로예요!'; }
-  setTimeout(()=>{ anim('fm','mlunge'); setTimeout(()=>{ anim('fh','shake'); if(blocked){ SFX.block(); floatText('fh','🛡️ 막았다!','block'); } else { SFX.hurt(); S.hearts=Math.max(0,S.hearts-1); floatText('fh','-❤️','dmg'); } save(); updHud(); },200); },250);
+  setTimeout(()=>{ anim('fm','mlunge'); setTimeout(()=>{ anim('fh','shake'); if(blocked){ SFX.block(); if(typeof shieldFx==='function') shieldFx(why); else floatText('fh','🛡️ 막았다!','block'); } else { SFX.hurt(); S.hearts=Math.max(0,S.hearts-1); floatText('fh','-❤️','dmg'); if(typeof battlePop==='function') battlePop(`${josa(B.mon.name,'의','의')} 공격! ❤️ -1`,'#ff6b6b'); } save(); updHud(); },200); },250);
   const p=$('#panel');
   setTimeout(()=>{ const box=document.createElement('div'); box.className='wrongbox'; box.innerHTML=`<div>😢 아쉬워요! 정답은 <b>${q.answerLabel}</b></div>${q.explain?`<div class="explain">${q.explain}</div>`:''}${blocked?`<div class="good">${why}</div>`:''}<button class="btn green" ${A(()=>{ if(!B) return; if(S.hearts<=0) faint(); else nextQ(); })}>${S.hearts<=0?'으앗…':'계속 ▶'}</button>`; p.appendChild(box); },700);
  }
@@ -2923,15 +2930,15 @@ function fxSound(kind,delay){
 }
 const FX_WEAPON={
  stick:{fx:['slash'],col:'#d7b38a'},
- iron_sword:{fx:['slash','wind'],col:'#e9ecef'}, gold_sword:{fx:['slash','wind','spark'],col:'#ffd43b'}, dia_sword:{fx:['slash','slash2','wind','spark'],col:'#66fcf1'},
- iron_bow:{fx:['arrows'],n:3,col:'#adb5bd'}, gold_bow:{fx:['arrows','wind'],n:5,col:'#ffd43b'}, dia_bow:{fx:['arrows','wind','spark'],n:7,col:'#66fcf1'},
- iron_axe:{fx:['crack'],col:'#adb5bd'}, gold_axe:{fx:['crack','dust'],col:'#ffd43b'}, dia_axe:{fx:['crack','dust','spark'],col:'#66fcf1'},
+ iron_sword:{fx:['slash','wind'],col:'#e9ecef'}, gold_sword:{fx:['slash','wind','spark'],col:'#ffd43b'}, dia_sword:{fx:['slash','slash2','wind','diamond','crystal'],col:'#66fcf1'},
+ iron_bow:{fx:['arrows'],n:3,col:'#adb5bd'}, gold_bow:{fx:['arrows','wind'],n:5,col:'#ffd43b'}, dia_bow:{fx:['arrows','wind','diamond','crystal'],n:7,col:'#66fcf1'},
+ iron_axe:{fx:['crack'],col:'#adb5bd'}, gold_axe:{fx:['crack','dust'],col:'#ffd43b'}, dia_axe:{fx:['crack','crystal','diamond'],col:'#66fcf1'},
  star_wand:{fx:['stars','magic'],col:'#ffe066'}, fire_axe:{fx:['crack','fire','dust'],col:'#ff6b00'}, rainbow_bow:{fx:['arrows','rainbow'],n:7,col:'#e64980',rb:true},
  lightsaber:{fx:['beam','slash','spark'],col:'#66fcf1'}, thunder:{fx:['lightning','crack','flash'],col:'#ffd43b'}, legend_sword:{fx:['slash','slash2','lightning','wind','flash'],col:'#ffd43b'},
  star_sword:{fx:['slash','slash2','stars','wind'],col:'#a5d8ff'}, dragon_bow:{fx:['arrows','dragon','fire'],n:6,col:'#51cf66'}, cookie_axe:{fx:['crack','cookie','dust'],col:'#d9a066'},
  galaxy_sword:{fx:['slash','slash2','galaxy','lightning','flash'],col:'#9775fa'}
 };
-const FX_ARMOR={1:['dust'],2:['spark'],3:['spark'],4:['spark'],6:['shuriken'],7:['shield'],8:['fire'],9:['stars'],10:['rainbow']};
+const FX_ARMOR={1:['dust'],2:['spark'],3:['goldspark'],4:['diamond'],6:['shuriken'],7:['shield'],8:['fire'],9:['stars'],10:['rainbow']};
 const FX_LOOK={dress:['hearts'],dress_b:['hearts'],fairy:['stars'],hanbok_b:['petal'],hanbok_p:['petal'],hobbit:['leaf'],farmer:['leaf'],chef:['candy'],prince:['stars'],tkd:[]};
 const POOMSAE=['앞차기!','돌려차기!','옆차기!','뒤후려차기!','정권 지르기!','이단 옆차기!','회오리 발차기!'];
 function isTKD(){ return S.look==='tkd' || (!S.look && OUTFITS[S.armor] && OUTFITS[S.armor].name.indexOf('태권도')===0); }
@@ -2962,6 +2969,9 @@ function playFx(name,w,h,m,big){
   case 'cookie': for(let i=0;i<8;i++){ const a=Math.random()*Math.PI*2, d=50+Math.random()*70; fxEl('🍪','emo burst',m.x,m.y,900,`--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;font-size:22px`); } break;
   case 'galaxy': fxEl('','galaxy',m.x,m.y,900,`width:${m.w*1.6}px;height:${m.w*1.6}px`); for(let i=0;i<10;i++){ const a=Math.random()*Math.PI*2, d=60+Math.random()*80; fxEl(['✦','✧','⭐'][i%3],'emo burst',m.x,m.y,900,`--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;color:#e5dbff;font-size:22px`); } fxSound('magic'); break;
   case 'shuriken': for(let i=0;i<3;i++) fxEl('✴️','emo shuri',h.x,h.y-10+i*14,520,`--dx:${m.x-h.x}px;animation-delay:${i*0.06}s;font-size:26px`); fxSound('arrow',0.05); break;
+  case 'diamond': for(let i=0;i<12;i++){ const ang=Math.random()*Math.PI*2, d=50+Math.random()*100; fxEl('💎','emo burst',m.x,m.y,950,`--tx:${Math.cos(ang)*d}px;--ty:${Math.sin(ang)*d}px;font-size:${16+Math.random()*20}px;filter:drop-shadow(0 0 6px #66fcf1)`); } fxSound('magic',0.08); break;
+  case 'crystal': for(let i=0;i<7;i++) fxEl('','crystal',m.x+(i-3)*m.w*0.18,m.bottom,800,`height:${m.h*(0.35+Math.random()*0.45)}px;animation-delay:${i*0.035}s`); fxSound('slash',0.1); break;
+  case 'goldspark': for(let i=0;i<12;i++){ const ang=Math.random()*Math.PI*2, d=40+Math.random()*90; fxEl('','spark',m.x,m.y,650,`--tx:${Math.cos(ang)*d}px;--ty:${Math.sin(ang)*d}px;--c:#ffd43b;animation-delay:.15s`); } break;
   case 'shield': fxEl('','ring gold',h.x,h.y,700,`--c:#ffd43b`); break;
   case 'hearts': case 'petal': case 'leaf': case 'candy': { const em={hearts:'💖',petal:'🌸',leaf:'🍃',candy:'🍬'}[name]; for(let i=0;i<7;i++){ const a=Math.random()*Math.PI*2, d=40+Math.random()*70; fxEl(em,'emo burst',m.x,m.y,900,`--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;font-size:20px`); } break; }
  }
@@ -2978,6 +2988,7 @@ function doHit(dmg,crit){
  setTimeout(()=>{ if(!$('#fm')) return; anim('fm','shake'); crit?SFX.crit():SFX.hit(); floatText('fm',(crit?'크리티컬! ':'')+'-'+dmg,crit?'crit':'');
   const i=$('#hpi'); if(i&&B) i.style.width=Math.round(B.hp/B.max*100)+'%'; const t=$('#hpt'); if(t&&B) t.textContent=B.hp+'/'+B.max;
   if(big){ shakeArena(kill?18:12); fxSound('boom'); flash(crit?'#fff3bf':'#fff'); }
+  if(crit) battlePop(`💥 크리티컬 공격! <small>${WEAPONS[S.weapon].name}의 힘!</small>`,'#ffd43b'); else if(kill) battlePop(`⭐ 효과가 굉장했다! ${josa(B.mon.name,'을','를')} 쓰러뜨렸다!`,'#69db7c'); else if(tkd) battlePop(`🥋 태권도 발차기가 명중했다!`,'#ff8787');
   const im=$('#fm .pix'); if(im){ im.classList.remove('knock','flyaway'); void im.offsetWidth; im.classList.add(kill?'flyaway':'knock'); if(kill) fxSound('fly',0.1); }
   if(S.pet){ anim('fp','pethop'); } },340);
 }
@@ -3037,6 +3048,19 @@ function placeTalkBubble(b,e){
 // 동물 친구 가까이 오면 알려 주기
 const PET_NEAR_SAID={};
 setInterval(()=>{ try{ if(!WV.active||!WV.hero||WV.msg) return; const m=curMap(); const h=WV.hero; for(const e of m.ents){ if(e.t!=='pet'||!entActive(S.pos.m,e)) continue; const d=Math.abs(h.x-e.x)+Math.abs(h.y-e.y); const id=S.pos.m+e.x+','+e.y; if(d<=8 && !PET_NEAR_SAID[id]){ PET_NEAR_SAID[id]=1; const dx=e.x-h.x, dy=e.y-h.y; const dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'오른쪽':'왼쪽'):(dy>0?'아래쪽':'위쪽'); toast(`🐾 ${dir}에서 동물 울음소리가 들려요! 반짝이는 우리를 찾아봐요`); SFX.hint(); } } }catch(err){} },700);
+
+// ----- 포켓몬처럼 팝업 문구 + 막기 보호막 -----
+function battlePop(text,col){ const bt=$('#bt'); if(!bt) return; const old=bt.querySelector('.bpop'); if(old) old.remove(); const p=document.createElement('div'); p.className='bpop'; p.innerHTML=text; if(col) p.style.setProperty('--pc',col); bt.appendChild(p); setTimeout(()=>p.remove(),1400); }
+const SHIELD_COL=['#9ad0ff','#c08040','#ced4da','#ffd43b','#66fcf1','#ffffff','#7048e8','#4263eb','#51cf66','#a5d8ff','#f06595'];
+function shieldFx(why){
+ const h=fxPos('fh'); const col=(why&&why.indexOf('앵무새')>=0)?'#69db7c':(SHIELD_COL[S.armor]||'#9ad0ff');
+ fxEl('','shieldbubble',h.x,h.y-h.h*0.05,1100,`--c:${col};width:${Math.min(h.w,h.h)*1.35}px;height:${Math.min(h.w,h.h)*1.35}px`);
+ if(S.armor===10&&!S.look) fxEl('','rainbow',h.x,h.y,800,`width:${h.w*1.6}px;height:${h.w*0.8}px`);
+ if(S.armor===4) for(let i=0;i<6;i++){ const ang=Math.random()*Math.PI*2, d=60+Math.random()*50; fxEl('💎','emo burst',h.x,h.y,800,`--tx:${Math.cos(ang)*d}px;--ty:${Math.sin(ang)*d}px;font-size:18px`); }
+ fxSound('magic'); floatText('fh','🛡️ 막았다!','block');
+ const nm=(why&&why.indexOf('앵무새')>=0)?'🦜 앵무새가':(S.armor?'🛡️ '+josa(OUTFITS[S.armor].name,'이','가'):'🛡️ 도윤이가');
+ battlePop(`${nm} 공격을 막았다!`,col);
+}
 
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
 load();
