@@ -205,6 +205,7 @@ b{color:#ffe066}
 .dpad button.on{background:rgba(255,210,63,.85);color:#000}
 .dpad [data-d=up]{grid-column:2;grid-row:1}.dpad [data-d=left]{grid-column:1;grid-row:2}.dpad [data-d=right]{grid-column:3;grid-row:2}.dpad [data-d=down]{grid-column:2;grid-row:3}
 .wbtns{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:8px}
+.taphint{position:absolute;left:12px;bottom:14px;background:rgba(0,0,0,.55);border-radius:10px;padding:4px 12px;font-weight:800;font-size:.95rem;pointer-events:none}
 .wmsg{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:min(70vw,720px);background:#000;border:5px double #fff;border-radius:10px;padding:.7em 1em;font-size:1.2rem;line-height:1.6;font-weight:700;z-index:5;cursor:pointer}
 .wmsg.hide,.hide{display:none!important}.wmore{text-align:right;font-size:.8rem;opacity:.7;animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
 .mapname{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:rgba(0,0,0,.8);border:4px double #fff;padding:.4em 1.4em;font-size:1.6rem;font-weight:900;z-index:60;animation:pop .3s;pointer-events:none}
@@ -1002,29 +1003,25 @@ function worldView(){
   <canvas id="wc"></canvas>
   <div class="whud"><div class="wname">${m.name}</div><div class="hudinfo">${hudInner()}</div></div>
   <div class="wgoal">${goalText()}</div>
-  <div class="dpad" id="dpad"><button data-d="up">▲</button><button data-d="left">◀</button><button data-d="right">▶</button><button data-d="down">▼</button></div>
+  <div class="taphint">👆 가고 싶은 곳을 눌러요</div>
   <div class="wbtns"><button class="btn small blue" ${A(bagScreen)}>🎒 가방</button><button class="btn small purple" ${A(showMinimap)}>🗺️ 지도</button><button class="btn small red" ${A(()=>drinkPotion())}>🧪 마시기</button><button class="btn small" id="musbtn" ${A(toggleMusic)}>${S.settings.music?'🎵 음악':'🔇 음악'}</button><button class="btn small brown" ${A(titleScreen)}>⏏ 처음</button></div>
   <div class="wmsg hide" id="wmsg"></div>
  </div>`,'nopad');
- const pad=$('#dpad');
- pad.querySelectorAll('button').forEach(b=>{
-  const d=b.dataset.d;
-  b.addEventListener('pointerdown',e=>{ e.preventDefault(); try{b.setPointerCapture(e.pointerId);}catch(_){} WV.hold=d; b.classList.add('on'); });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{ if(WV.hold===d) WV.hold=null; b.classList.remove('on'); }));
-  b.addEventListener('contextmenu',e=>e.preventDefault());
- });
- $('#wmsg').onclick=closeMsg;
+ const wv=$('#wv');
+ wv.addEventListener('pointerdown',e=>{ if(WV.msg && !e.target.closest('.wbtns')){ e.preventDefault(); e.stopPropagation(); closeMsg(); } },true);
+ $('#wc').addEventListener('pointerdown',onMapTap);
+ $('#wc').addEventListener('contextmenu',e=>e.preventDefault());
  WV.hero={x:S.pos.x,y:S.pos.y,fx:S.pos.x,fy:S.pos.y,face:1};
- WV.moving=false; WV.active=true; WV.hold=null;
+ WV.moving=false; WV.active=true; WV.hold=null; WV.path=[]; WV.goal=null;
  resizeWorld(); WV.raf=requestAnimationFrame(worldFrame);
 }
 function resizeWorld(){ const c=$('#wc'); if(!c) return; const r=c.getBoundingClientRect(), dpr=window.devicePixelRatio||1; c.width=Math.round(r.width*dpr); c.height=Math.round(r.height*dpr); }
 window.addEventListener('resize',()=>{ if(WV.active) resizeWorld(); });
 const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
-window.addEventListener('keydown',e=>{ if(!WV.active) return; if(WV.msg&&(e.key==='Enter'||e.key===' ')){ closeMsg(); return; } const d=KEYS[e.key]; if(d){ WV.hold=d; e.preventDefault(); } });
+window.addEventListener('keydown',e=>{ if(!WV.active) return; if(WV.msg){ closeMsg(); return; } const d=KEYS[e.key]; if(d){ WV.hold=d; WV.path=[]; WV.goal=null; e.preventDefault(); } });
 window.addEventListener('keyup',e=>{ const d=KEYS[e.key]; if(d && WV.hold===d) WV.hold=null; });
 
-function showMsg(html){ const b=$('#wmsg'); if(!b) return; WV.msg=true; WV.hold=null; b.innerHTML=html+'<div class="wmore">▼ 눌러서 닫기</div>'; b.classList.remove('hide'); SFX.talk(); }
+function showMsg(html){ const b=$('#wmsg'); if(!b) return; WV.msg=true; WV.hold=null; WV.path=[]; WV.goal=null; b.innerHTML=html+'<div class="wmore">▼ 아무 곳이나 누르면 닫혀요</div>'; b.classList.remove('hide'); SFX.talk(); }
 function closeMsg(){ const b=$('#wmsg'); if(b) b.classList.add('hide'); setTimeout(()=>{WV.msg=false;},120); }
 
 function worldFrame(t){
@@ -1032,27 +1029,54 @@ function worldFrame(t){
  const c=$('#wc'); if(!c){ WV.active=false; return; }
  const h=WV.hero;
  if(WV.moving){ const k=Math.min(1,(t-WV.anim.t0)/WV.anim.dur); h.fx=WV.anim.fx+(WV.anim.tx-WV.anim.fx)*k; h.fy=WV.anim.fy+(WV.anim.ty-WV.anim.fy)*k; if(k>=1){ WV.moving=false; h.fx=h.x; h.fy=h.y; arrive(); if(!WV.active) return; } }
- if(!WV.moving && WV.hold && !WV.msg) tryMove(WV.hold,t);
+ if(!WV.moving && !WV.msg){ if(WV.hold) tryMove(WV.hold,t); else if(WV.path&&WV.path.length) tryMove(WV.path.shift(),t,true); else WV.goal=null; }
  drawWorld(c,t);
  WV.raf=requestAnimationFrame(worldFrame);
 }
-function tryMove(dir,t){
+function tryMove(dir,t,auto){
  const h=WV.hero, dx={left:-1,right:1}[dir]||0, dy={up:-1,down:1}[dir]||0;
  if(dx) h.face=dx;
  const nx=h.x+dx, ny=h.y+dy, m=curMap();
  const e=entAt(S.pos.m,nx,ny);
- if(e){ WV.hold=null; interact(e); return; }
+ if(e){ WV.hold=null; WV.path=[]; WV.goal=null; interact(e); return; }
  const ch=tileAt(m,nx,ny);
- if(ch==null || !WALKABLE.has(ch)){ if(!WV.bumpT||t-WV.bumpT>300){ WV.bumpT=t; SFX.bump(); } return; }
+ if(ch==null || !WALKABLE.has(ch)){ WV.path=[]; WV.goal=null; if(!WV.bumpT||t-WV.bumpT>300){ WV.bumpT=t; SFX.bump(); } return; }
  WV.moving=true; WV.anim={t0:t,dur:150,fx:h.x,fy:h.y,tx:nx,ty:ny}; h.x=nx; h.y=ny;
+}
+const DIRS=[['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]];
+function findPath(tx,ty){
+ const m=curMap(), mk=S.pos.m, h=WV.hero, W=m.tiles[0].length, H=m.tiles.length;
+ const target=entAt(mk,tx,ty); const isLink=!!m.links[tx+','+ty];
+ const passable=(x,y)=>{ const ch=tileAt(m,x,y); if(ch==null||!WALKABLE.has(ch)) return false; if(entAt(mk,x,y)) return false; if(m.links[x+','+y] && !(x===tx&&y===ty)) return false; return true; };
+ if(!target && !passable(tx,ty)) return null;
+ const key=(x,y)=>y*W+x, prev=new Map(); prev.set(key(h.x,h.y),null); const q=[[h.x,h.y]]; let found=null;
+ while(q.length){ const [x,y]=q.shift();
+  if(target){ for(const [d,dx,dy] of DIRS) if(x+dx===tx&&y+dy===ty){ found=[x,y,d]; break; } if(found) break; }
+  else if(x===tx&&y===ty){ found=[x,y,null]; break; }
+  for(const [d,dx,dy] of DIRS){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=W||ny>=H) continue; const k=key(nx,ny); if(prev.has(k)) continue; if(!passable(nx,ny)) continue; prev.set(k,[x,y,d]); q.push([nx,ny]); }
+  if(prev.size>6000) break; }
+ if(!found) return null;
+ const path=[]; if(found[2]) path.push(found[2]); let cur=[found[0],found[1]];
+ while(true){ const p=prev.get(key(cur[0],cur[1])); if(!p) break; path.unshift(p[2]); cur=[p[0],p[1]]; }
+ return path;
+}
+function onMapTap(e){
+ if(!WV.active||WV.msg) return; e.preventDefault(); WV.hold=null;
+ const c=$('#wc'), r=c.getBoundingClientRect(), cam=WV.cam; if(!cam) return;
+ const px=(e.clientX-r.left)*(c.width/r.width), py=(e.clientY-r.top)*(c.height/r.height);
+ const tx=Math.floor((px+cam.x)/cam.ts), ty=Math.floor((py+cam.y)/cam.ts), h=WV.hero;
+ if(tx===h.x&&ty===h.y) return;
+ const path=findPath(tx,ty);
+ if(!path||!path.length){ SFX.bump(); WV.miss={x:tx,y:ty,t:performance.now()}; return; }
+ WV.path=path; WV.goal={x:tx,y:ty}; SFX.tick();
 }
 function arrive(){
  const h=WV.hero, m=curMap();
  S.pos.x=h.x; S.pos.y=h.y;
  const link=m.links[h.x+','+h.y];
- if(link){ save(); goMap(link[0],link[1],link[2]); return; }
+ if(link){ WV.path=[]; WV.goal=null; save(); goMap(link[0],link[1],link[2]); return; }
  const z=tileZone(tileAt(m,h.x,h.y),m);
- if(z!=null){ S.steps=(S.steps||0)+1; if(S.steps>=6 && Math.random()<0.1){ S.steps=0; save(); encounter(z); return; } }
+ if(z!=null){ S.steps=(S.steps||0)+1; if(S.steps>=6 && Math.random()<0.1){ S.steps=0; WV.path=[]; WV.goal=null; save(); encounter(z); return; } }
  if(S.steps%5===0) save();
 }
 function goMap(mk,x,y){
@@ -1095,11 +1119,14 @@ function drawWorld(c,t){
  let camX=h.fx*ts+ts/2-W/2, camY=h.fy*ts+ts/2-H/2;
  if(mw*ts<=W) camX=(mw*ts-W)/2; else camX=Math.max(0,Math.min(camX,mw*ts-W));
  if(mh*ts<=H) camY=(mh*ts-H)/2; else camY=Math.max(0,Math.min(camY,mh*ts-H));
+ WV.cam={x:camX,y:camY,ts};
  ctx.fillStyle=theme==='cave'||theme==='volc'||theme==='castle'?'#0c0a12':'#1e3f8a'; ctx.fillRect(0,0,W,H);
  const frame=Math.floor(t/450)%2;
  const x0=Math.max(0,Math.floor(camX/ts)), y0=Math.max(0,Math.floor(camY/ts)), x1=Math.min(mw-1,Math.ceil((camX+W)/ts)), y1=Math.min(mh-1,Math.ceil((camY+H)/ts));
  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const ch=m.tiles[y][x]; const anim=(ch==='~'||ch==='l'||ch==='='||ch==='I'); ctx.drawImage(getTile(ch,theme,anim?frame:0,(x*7+y*13)%6),Math.round(x*ts-camX),Math.round(y*ts-camY),ts+1,ts+1); }
  const bob=Math.sin(t/250)*ts*0.05;
+ if(WV.goal){ const gx=WV.goal.x*ts-camX, gy=WV.goal.y*ts-camY, p=(Math.sin(t/150)+1)/2; ctx.strokeStyle='rgba(255,235,59,'+(0.6+0.4*p)+')'; ctx.lineWidth=Math.max(3,ts*0.08); ctx.strokeRect(gx+ts*0.08+p*ts*0.04,gy+ts*0.08+p*ts*0.04,ts*0.84-p*ts*0.08,ts*0.84-p*ts*0.08); }
+ if(WV.miss && t-WV.miss.t<400){ const gx=WV.miss.x*ts-camX, gy=WV.miss.y*ts-camY; ctx.strokeStyle='rgba(255,82,82,.8)'; ctx.lineWidth=Math.max(3,ts*0.08); ctx.beginPath(); ctx.moveTo(gx+ts*0.25,gy+ts*0.25); ctx.lineTo(gx+ts*0.75,gy+ts*0.75); ctx.moveTo(gx+ts*0.75,gy+ts*0.25); ctx.lineTo(gx+ts*0.25,gy+ts*0.75); ctx.stroke(); }
  const sprites=[];
  m.ents.forEach(e=>{ if(!entActive(S.pos.m,e)) return; if(e.x<x0-2||e.x>x1+2||e.y<y0-2||e.y>y1+2) return;
   const sx=e.x*ts-camX, sy=e.y*ts-camY;
@@ -1199,14 +1226,14 @@ document.addEventListener('click', e => { const bt=e.target.closest('.btn,.segb,
 // ================= 저장 =================
 const SAVE_KEY='doyun_dragon_rpg_v1';
 const CAT_KEYS=['math','flag','hanja','dino','hist','word','type'];
-function defState(){ return {ver:2,level:1,xp:0,gold:0,hearts:4,potions:1,scrolls:0,weapons:['stick'],weapon:'stick',armor:0,armors:[0],cleared:{},opened:{},pos:{m:'village',x:5,y:11},town:'village',steps:0,
+function defState(){ return {ver:3,level:1,xp:0,gold:0,hearts:4,potions:1,scrolls:0,weapons:['stick'],weapon:'stick',armor:0,armors:[0],cleared:{},opened:{},pos:{m:'village',x:5,y:11},town:'village',steps:0,
  stats:{correct:0,wrong:0,monsters:0,chests:0},
- settings:{diff:{math:1,flag:2,hanja:0,dino:0,hist:0,word:0,type:0,memory:0,puzzle:1},hints:2,sound:true,music:true,cats:{math:true,flag:true,hanja:true,dino:true,hist:true,word:true,type:true}},
+ settings:{diff:{math:1,flag:2,hanja:0,dino:0,hist:0,word:0,type:0,memory:0,puzzle:2},hints:2,sound:true,music:true,cats:{math:true,flag:true,hanja:true,dino:true,hist:true,word:true,type:true}},
  introSeen:false,ended:false}; }
 let S = defState();
 let canSave = true;
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){ canSave=false; } }
-function load(){ try{ const t=localStorage.getItem(SAVE_KEY); if(!t) return false; const d=JSON.parse(t); const base=defState(); S=Object.assign(base,d); S.settings=Object.assign(base.settings,d.settings||{}); S.settings.diff=Object.assign(defState().settings.diff,(d.settings||{}).diff||{}); S.settings.cats=Object.assign(defState().settings.cats,(d.settings||{}).cats||{}); S.stats=Object.assign(base.stats,d.stats||{}); if((d.ver||1)<2){ S.ver=2; S.cleared={}; S.opened={}; S.pos=base.pos; S.town='village'; S.settings.diff.flag=2; S.settings.cats.hist=true; S.introSeen=false; save(); } if(!MAPS[S.pos.m]) S.pos=base.pos; return true; }catch(e){ canSave=false; return false; } }
+function load(){ try{ const t=localStorage.getItem(SAVE_KEY); if(!t) return false; const d=JSON.parse(t); const base=defState(); S=Object.assign(base,d); S.settings=Object.assign(base.settings,d.settings||{}); S.settings.diff=Object.assign(defState().settings.diff,(d.settings||{}).diff||{}); S.settings.cats=Object.assign(defState().settings.cats,(d.settings||{}).cats||{}); S.stats=Object.assign(base.stats,d.stats||{}); if((d.ver||1)<2){ S.ver=2; S.cleared={}; S.opened={}; S.pos=base.pos; S.town='village'; S.settings.diff.flag=2; S.settings.cats.hist=true; S.introSeen=false; save(); } if((S.ver||2)<3){ S.ver=3; S.settings.diff.puzzle=2; save(); } if(!MAPS[S.pos.m]) S.pos=base.pos; return true; }catch(e){ canSave=false; return false; } }
 function hasSave(){ try{ return !!localStorage.getItem(SAVE_KEY); }catch(e){ return false; } }
 
 // ================= 그림 만들기 =================
@@ -1264,7 +1291,7 @@ function newGame(){ const keep=S.settings; S=defState(); S.settings=keep; save()
 function intro(){ introCutscene(rulesPage); }
 function rulesPage(){
  playMusic('town');
- screen(`<div class="story"><div class="storyart"><div class="rules"><div>🕹️ <b>방향 버튼</b>으로 걸어 다녀요 — 풀숲·사막·동굴에서는 몬스터가 나와요!</div><div>❤️ <b>하트 4개</b> — 틀리면 하나씩 줄어요</div><div>🧪 <b>포션</b>·🏠 <b>집</b>·🛏️ <b>여관</b>에서 하트를 채워요</div><div>💰 <b>황금</b>으로 마을 무기점에서 칼·활·도끼를 사요</div><div>💡 <b>힌트</b>는 싸움마다 ${S.settings.hints}번!</div><div>👑 길을 막은 <b>보스</b>를 물리쳐야 다음 땅으로 갈 수 있어요</div></div></div><div class="storytxt"><b>모험 규칙</b></div><div class="tbtns"><button class="btn green big" ${A(()=>{ S.introSeen=true; S.pos={m:'village',x:5,y:11}; save(); worldView(); setTimeout(()=>showMsg('<b>도윤</b>: "엄마 아빠, 기다려요! 먼저 <b>무기점</b>(⚔️)과 <b>마을 사람들</b>한테 가 볼까?"'),400); })}>출발! ⚔️</button></div></div>`,'storybg');
+ screen(`<div class="story"><div class="storyart"><div class="rules"><div>👆 <b>가고 싶은 곳을 손가락으로 톡!</b> 누르면 걸어가요 — 사람·상자·보스를 누르면 가서 말 걸어요</div><div>🌿 풀숲·사막·동굴을 걸으면 몬스터가 나와요!</div><div>❤️ <b>하트 4개</b> — 틀리면 하나씩 줄어요</div><div>🧪 <b>포션</b>·🏠 <b>집</b>·🛏️ <b>여관</b>에서 하트를 채워요</div><div>💰 <b>황금</b>으로 마을 무기점에서 칼·활·도끼를 사요</div><div>💡 <b>힌트</b>는 싸움마다 ${S.settings.hints}번!</div><div>👑 길을 막은 <b>보스</b>를 물리쳐야 다음 땅으로 갈 수 있어요</div></div></div><div class="storytxt"><b>모험 규칙</b></div><div class="tbtns"><button class="btn green big" ${A(()=>{ S.introSeen=true; S.pos={m:'village',x:5,y:11}; save(); worldView(); setTimeout(()=>showMsg('<b>도윤</b>: "엄마 아빠, 기다려요! 먼저 <b>무기점</b>(⚔️)과 <b>마을 사람들</b>한테 가 볼까?"'),400); })}>출발! ⚔️</button></div></div>`,'storybg');
 }
 function goalText(){ if(S.ended) return '🎉 엄마 아빠를 구했어요! 자유 모험 중'; for(let i=0;i<AREAS.length;i++){ if(!S.cleared[i]) return `🎯 ${AREAS[i].goal} · 보스 Lv.${AREAS[i].bossLv}`; } return '🎯 성 꼭대기의 검은 드래곤 · Lv.13'; }
 
@@ -1416,14 +1443,26 @@ function renderQuestion(box,q,o){ window.LASTQ=q;
 const CATS={math:{name:'수학',icon:'➕'},flag:{name:'국기',icon:'🚩'},hanja:{name:'한자',icon:'字'},dino:{name:'공룡·곤충',icon:'🦖'},hist:{name:'한국사',icon:'🏯'},word:{name:'끝말잇기',icon:'🔤'},type:{name:'타자',icon:'⌨️'},memory:{name:'기억력',icon:'🃏'},puzzle:{name:'그림 퍼즐',icon:'🧩'}};
 const DIFF_LABELS={
  math:['1학년 2학기','2학년 1학기','도전! 구구단·두자리 빼기'], flag:['유명한 20개','45개','82개 + 닮은 국기'], hist:['명절·나라 상징','인물·문화재','나라를 세운 사람들'], hanja:['숫자·요일 17자','+ 자연·몸 40자','+ 방향·학교 63자'],
- dino:['기초','보통','공룡 박사'], word:['고르기','헷갈리는 고르기','직접 쓰기 섞기'], type:['두 글자','긴 낱말','짧은 문장'], memory:['카드 8장','카드 12장','카드 16장'], puzzle:['2×2','3×3','4×4']
+ dino:['기초','보통','공룡 박사'], word:['고르기','헷갈리는 고르기','직접 쓰기 섞기'], type:['두 글자','긴 낱말','짧은 문장'], memory:['카드 8장','카드 12장','카드 16장'], puzzle:['4칸 (2×2)','9칸 (3×3)','16칸 (4×4)']
 };
 const diffOf = cat => S.settings.diff[cat]||0;
-const recent={};
-function noRepeat(cat,key){ recent[cat]=recent[cat]||[]; if(recent[cat].includes(key)) return false; recent[cat].push(key); if(recent[cat].length>6) recent[cat].shift(); return true; }
-function poolPick(cat,list,d){ const cur=list.filter(x=>x.lv===d), low=list.filter(x=>x.lv<d); const src=(low.length && Math.random()<0.35)?low:(cur.length?cur:list); for(let t=0;t<12;t++){ const x=pick(src); if(noRepeat(cat,x.key||x.n||x.q||x[0])) return x; } return pick(src); }
+// 한 번 나온 문제는 그 주제 문제를 다 풀 때까지 다시 안 나와요 (저장돼서 껐다 켜도 유지)
+function seenList(cat){ S.seen=S.seen||{}; return S.seen[cat]=S.seen[cat]||[]; }
+function markSeen(cat,key){ const s=seenList(cat); s.push(key); if(s.length>500) s.splice(0,s.length-500); }
+function pickFresh(cat,items,keyFn,prefer){
+ const seen=new Set(seenList(cat)); const fresh=a=>a.filter(x=>!seen.has(keyFn(x)));
+ let src=prefer?fresh(prefer):[]; if(!src.length) src=fresh(items);
+ if(!src.length){ const ks=new Set(items.map(keyFn)); const last=seenList(cat).slice(-3); S.seen[cat]=seenList(cat).filter(k=>!ks.has(k)); src=items.filter(x=>!last.includes(keyFn(x))); if(!src.length) src=items; }
+ const x=pick(src); markSeen(cat,keyFn(x)); return x;
+}
+function poolPick(cat,list,d){
+ const k=x=>x.key, cur=list.filter(x=>x.lv===d), low=list.filter(x=>x.lv<d);
+ const seen=new Set(seenList(cat)); const lowFresh=low.filter(x=>!seen.has(k(x)));
+ const prefer=(lowFresh.length && Math.random()<0.35)?lowFresh:cur;
+ return pickFresh(cat,list,k,prefer);
+}
 function mkChoices(answer,wrongs){ return shuffle([answer,...wrongs]).map(v=>({label:v,value:v})); }
-function genQ(cat){ const d=diffOf(cat); switch(cat){ case 'math':return genMath(d); case 'flag':return genFlag(d); case 'hanja':return genHanja(d); case 'dino':return genDino(d); case 'hist':return genHist(d); case 'word':return genWord(d); case 'type':return genType(d); } return genMath(d); }
+function genQ(cat){ const d=diffOf(cat); switch(cat){ case 'math':{ let q; const s=new Set(seenList('math')); for(let i=0;i<40;i++){ q=genMath(d); if(!s.has(q.explain)) break; } markSeen('math',q.explain); if(seenList('math').length>150) S.seen.math.splice(0,50); return q; } case 'flag':return genFlag(d); case 'hanja':return genHanja(d); case 'dino':return genDino(d); case 'hist':return genHist(d); case 'word':return genWord(d); case 'type':return genType(d); } return genMath(d); }
 const R=(lo,hi)=>lo+rnd(hi-lo+1);
 function numChoices(ans){ const s=new Set([ans]); const off=shuffle([1,-1,2,-2,10,-10,3,-3]); for(const o of off){ if(s.size>=4) break; if(ans+o>=0) s.add(ans+o); } return shuffle([...s]).map(v=>({label:String(v),value:v})); }
 function mathHint(a,b,op){
@@ -1503,7 +1542,7 @@ let CHAIN_IDX=null;
 function chainIndex(){ if(CHAIN_IDX) return CHAIN_IDX; const words=[...new Set(CHAIN_WORDS)]; const byFirst={}; words.forEach(w=>{ (byFirst[w[0]]=byFirst[w[0]]||[]).push(w); }); const prompts=words.filter(w=>{ const l=w[w.length-1]; return (byFirst[l]||[]).some(x=>x!==w); }); return CHAIN_IDX={words,byFirst,prompts}; }
 function genWord(d){
  const {words,byFirst,prompts}=chainIndex();
- let w; for(let t=0;t<15;t++){ w=pick(prompts); if(noRepeat('word',w)) break; }
+ const w=pickFresh('word'+(d===2?'2':''),prompts,x=>x);
  const last=w[w.length-1]; const disp=`<span class="wordbig">${w.slice(0,-1)}<b>${last}</b></span>`;
  const okList=byFirst[last].filter(x=>x!==w);
  if(d===2 && Math.random()<0.5){
@@ -1518,7 +1557,7 @@ function genWord(d){
  return {cat:'word',type:'choice',html:`<div class="qtext">${disp}<br>끝 글자 <b class="hl">'${last}'</b>(으)로 시작하는 말은?</div>`,choices:mkChoices(ans,wrong),answer:ans,answerLabel:ans,explain:`${w} → ${ans} (‘${last}’로 이어져요)`,hints:[{text:`첫 글자가 <b>'${last}'</b>인 말을 찾아요!`},{fifty:true}]};
 }
 function genType(d){
- let w; for(let t=0;t<15;t++){ w=pick(TYPE_WORDS[d]); if(noRepeat('type',w)) break; }
+ const w=pickFresh('type'+d,TYPE_WORDS[d],x=>x);
  const jm=w.split('').map(c=>c===' '?'<span class="sp2">␣</span>':`<span class="jm"><b>${c}</b>${jamo(c).split('').join(' ')}</span>`).join('');
  return {cat:'type',type:'text',html:`<div class="typeword">${w}</div><div class="qtext">똑같이 써 봐요! ⌨️</div>`,answer:w,answerLabel:w,explain:'',hints:[{text:`자음·모음으로 나누면:<div class="jmrow">${jm}</div>`}]};
 }
@@ -1571,14 +1610,18 @@ function memoryGame(box,opts){
      if(opts.penalty && misses%3===0){ S.hearts=Math.max(0,S.hearts-1); save(); SFX.hurt(); toast('🐉 드래곤의 불꽃! ❤️ -1'); updHud(); if(S.hearts<=0){ lock=true; setTimeout(()=>opts.onFail&&opts.onFail(),700); } } },750); } } });
 }
 function puzzleImage(){
- const choices=[['dragon',MONS.dragon.pal],['raptor',MONS.raptor.pal],['beetle',MONS.stagking.pal],['slime',MONS.slime_g.pal],['mushroom',MONS.mushroom.pal],['hero',heroPal(S.armor)],['golem',MONS.icegiant.pal]];
+ const choices=[['dragon',MONS.dragon.pal],['raptor',MONS.raptor.pal],['beetle',MONS.stagking.pal],['slime',MONS.slime_g.pal],['mushroom',MONS.mushroom.pal],['hero',heroPal(S.armor)],['golem',MONS.icegiant.pal],['scorpion',MONS.scorpion.pal],['ghost',MONS.sandghost.pal]];
  const [k,pal]=pick(choices); const map=k==='hero'?heroMap(S.armor):SPR[k];
  const c=document.createElement('canvas'); c.width=c.height=320; const x=c.getContext('2d');
- const bgs=[['#9be2ff','#5fae3e'],['#ffcf80','#e3c27a'],['#bfe3ff','#e8f6ff'],['#c9a7ff','#6c4fb0'],['#ffb3c7','#ff7a9a']]; const bg=pick(bgs);
- const gr=x.createLinearGradient(0,0,0,320); gr.addColorStop(0,bg[0]); gr.addColorStop(1,'#fff'); x.fillStyle=gr; x.fillRect(0,0,320,320);
- for(let i=0;i<10;i++){ x.fillStyle=i%2?bg[1]:'rgba(0,0,0,.15)'; x.fillRect(i*32,272,32,48); }
- x.fillStyle='rgba(255,255,255,.8)'; for(let i=0;i<6;i++){ x.fillRect(rnd(300),rnd(120),8,8); }
- const [w,h]=mapSize(map); const sc=Math.floor(240/Math.max(w,h)); const ox=Math.floor((320-w*sc)/2/sc), oy=Math.floor((300-h*sc)/2/sc);
+ const bgs=[['#ff9a8b','#7ec8ff'],['#ffd86b','#8fe388'],['#c9a7ff','#7fe0d8'],['#7ec8ff','#ffb3e6'],['#ffcf80','#a0c4ff']]; const bg=pick(bgs);
+ const gr=x.createLinearGradient(0,0,320,320); gr.addColorStop(0,bg[0]); gr.addColorStop(1,bg[1]); x.fillStyle=gr; x.fillRect(0,0,320,320);
+ // 조각마다 달라 보이도록: 해, 구름, 무지개 띠, 별, 땅 무늬
+ x.fillStyle='#fff3a0'; x.beginPath(); x.arc(270,48,30,0,Math.PI*2); x.fill(); x.fillStyle='#ffd23f'; x.beginPath(); x.arc(270,48,22,0,Math.PI*2); x.fill();
+ x.fillStyle='rgba(255,255,255,.9)'; [[40,40],[64,30],[88,42],[150,90],[172,82]].forEach(([a,b])=>{ x.beginPath(); x.arc(a,b,16,0,Math.PI*2); x.fill(); });
+ ['#ff6b6b','#ffa94d','#ffe066','#69db7c','#4dabf7','#9775fa'].forEach((col,i)=>{ x.strokeStyle=col; x.lineWidth=6; x.beginPath(); x.arc(0,320,250-i*7,-Math.PI/2,0); x.stroke(); });
+ const st=srng(Math.floor(Math.random()*9999)+1); x.fillStyle='rgba(255,255,255,.85)'; for(let i=0;i<14;i++){ x.fillRect(Math.floor(st()*300),Math.floor(st()*200),6,6); }
+ for(let i=0;i<10;i++){ x.fillStyle=i%2?'#5d4037':'#8d6e63'; x.fillRect(i*32,280,32,40); x.fillStyle=['#e53935','#fdd835','#43a047','#1e88e5','#8e24aa'][i%5]; x.fillRect(i*32+10,272,10,10); }
+ const [w,h]=mapSize(map); const sc=Math.floor(250/Math.max(w,h)); const ox=Math.floor((320-w*sc)/2/sc), oy=Math.floor((285-h*sc)/sc);
  drawMap(x,map,pal,ox,oy,sc); return c.toDataURL();
 }
 function puzzleGame(box,opts){
@@ -1586,12 +1629,12 @@ function puzzleGame(box,opts){
  let order; do{ order=shuffle([...Array(n*n).keys()]); }while(order.every((v,i)=>v===i));
  let sel=-1, moves=0;
  box.innerHTML=`<div class="mghead"><span>두 조각을 차례로 눌러서 자리를 바꿔요! 바꾼 횟수 <b id="pm">0</b></span><button class="btn small gold" id="ppeek">👀 완성 그림 보기</button></div>
-  <div class="pzwrap"><div class="pzgrid" id="pz" style="grid-template-columns:repeat(${n},1fr)"></div><div class="pzside"><img class="pzthumb ${d===2?'hide':''}" id="thumb" src="${url}"><small>${d===2?'어려움: 그림은 힌트로만!':'완성 그림'}</small></div></div>`;
+  <div class="pzwrap"><div class="pzgrid" id="pz" style="grid-template-columns:repeat(${n},1fr)"></div><div class="pzside"><img class="pzthumb" id="thumb" src="${url}"><small>완성 그림</small></div></div>`;
  const pz=box.querySelector('#pz');
  const draw=()=>{ pz.innerHTML=order.map((p,i)=>{ const r=Math.floor(p/n), c=p%n; return `<button class="tile ${sel===i?'sel':''} ${p===i?'ok':''}" data-i="${i}" style="background-image:url(${url});background-size:${n*100}% ${n*100}%;background-position:${n>1?c*100/(n-1):0}% ${n>1?r*100/(n-1):0}%"></button>`; }).join('');
   pz.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{ const i=+t.dataset.i; if(sel<0){ sel=i; SFX.flip(); draw(); return; } if(sel!==i){ [order[sel],order[i]]=[order[i],order[sel]]; moves++; box.querySelector('#pm').textContent=moves; SFX.swap(); } sel=-1; draw(); if(order.every((v,k)=>v===k)){ SFX.win(); pz.classList.add('solved'); setTimeout(()=>opts.onDone(moves),900); } }); };
  draw();
- box.querySelector('#ppeek').onclick=()=>{ const t=box.querySelector('#thumb'); t.classList.remove('hide'); t.classList.add('zoom'); setTimeout(()=>{ t.classList.remove('zoom'); if(d===2) t.classList.add('hide'); },2000); };
+ box.querySelector('#ppeek').onclick=()=>{ const t=box.querySelector('#thumb'); t.classList.remove('hide'); t.classList.add('zoom'); setTimeout(()=>{ t.classList.remove('zoom'); },2000); };
 }
 
 // ================= 최종 보스 =================
