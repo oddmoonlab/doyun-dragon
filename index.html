@@ -274,6 +274,45 @@ b{color:#ffe066}
 .bob{position:absolute;left:55%;top:45%;font-size:2rem;transition:transform .2s}.bob.float2{animation:hover 1s ease-in-out infinite alternate}.bob.dip{transform:translateY(18px) scale(.8);filter:drop-shadow(0 0 10px #fff)}
 .fishmsg{font-size:1.2rem;font-weight:800;text-align:center;background:rgba(0,0,0,.4);border-radius:10px;padding:8px 14px;min-height:3em}
 .btn.pink{background:#e64980}.eword{font-family:'Comic Sans MS','Trebuchet MS',sans-serif;color:#1c5fb8;letter-spacing:.04em}.eword.big{font-size:1.5em}.choices.emojichoices .choice .cemo{font-size:2.2em;line-height:1}.choices.engchoices .choice{font-family:'Comic Sans MS','Trebuchet MS',sans-serif;font-size:1.15em}.shop h3{margin:.6em 0 .3em}
+.fxlayer{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}.fx{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.fx.slash{border-radius:50%;border:0 solid transparent;border-top:10px solid var(--c);border-right:4px solid var(--c);filter:drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 3px #fff);animation:slash .45s ease-out forwards}
+.fx.slash.r2{animation-name:slash2}
+@keyframes slash{0%{transform:translate(-50%,-50%) rotate(-120deg) scale(.6);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-50%) rotate(60deg) scale(1.1);opacity:0}}
+@keyframes slash2{0%{transform:translate(-50%,-50%) rotate(140deg) scale(.6) scaleX(-1);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-50%) rotate(-40deg) scale(1.1) scaleX(-1);opacity:0}}
+.fx.wind{width:90px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--c),#fff);animation:wind .5s ease-in forwards}
+@keyframes wind{0%{transform:translate(0,-50%) scaleX(.3);opacity:0}30%{opacity:.9}100%{transform:translate(var(--dx),-50%) scaleX(1.4);opacity:0}}
+.fx.spark{width:8px;height:8px;background:var(--c);box-shadow:0 0 8px var(--c),0 0 2px #fff;border-radius:2px;opacity:0;animation:spark .45s ease-out forwards}
+@keyframes spark{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(.3)}}
+.fx.arrow{font-size:40px;font-weight:900;text-shadow:0 0 6px #fff;animation:arrowfly .4s linear forwards;opacity:0}
+@keyframes arrowfly{0%{opacity:1;transform:translate(-50%,-50%)}90%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}}
+.fx.shuri{animation:shuri .45s linear forwards;opacity:0}@keyframes shuri{0%{opacity:1;transform:translate(-50%,-50%) rotate(0)}100%{opacity:.8;transform:translate(calc(-50% + var(--dx)),-50%) rotate(900deg)}}
+.fx.crack{transform:translate(-50%,-50%) scaleX(.2);animation:crack 1s ease-out forwards}.fx.crack svg{width:100%;height:auto}
+@keyframes crack{0%{transform:translate(-50%,-50%) scaleX(.2);opacity:1}20%{transform:translate(-50%,-50%) scaleX(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scaleX(1)}}
+.fx.shock{width:40px;height:14px;border:5px solid var(--c);border-radius:50%;animation:shock .6s ease-out forwards}
+@keyframes shock{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(7,4)}}
+.fx.dust{width:22px;height:22px;border-radius:50%;background:radial-gradient(#d8c3a5,#a1887f00 70%);opacity:0;animation:dust .7s ease-out forwards}
+@keyframes dust{0%{opacity:.9;transform:translate(-50%,-50%) scale(.5)}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),-160%) scale(2.4)}}
+.fx.bolt{transform:translateX(-50%);animation:bolt .4s steps(2) forwards;filter:drop-shadow(0 0 10px #ffe066) drop-shadow(0 0 4px #fff)}
+@keyframes bolt{0%,40%,80%{opacity:1}20%,60%,100%{opacity:.2}}
+.fx.emo{line-height:1}.fx.burst{opacity:0;animation:spark .8s ease-out forwards}
+@keyframes fireup{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%) scale(1.3)}}
+.fx.ring{width:30px;height:30px;border:6px solid var(--c);border-radius:50%;box-shadow:0 0 12px var(--c);animation:shock .65s ease-out forwards}
+.fx.rainbow{border-radius:50% 50% 0 0;background:radial-gradient(circle at 50% 100%,transparent 45%,#9775fa 46%,#4dabf7 52%,#69db7c 58%,#ffe066 64%,#ffa94d 70%,#ff6b6b 76%,transparent 77%);animation:rbow .8s ease-out forwards}
+@keyframes rbow{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1.2)}}
+.fx.beam{height:22px;transform:translate(0,-50%);border-radius:11px;background:linear-gradient(#fff,var(--c),#fff);box-shadow:0 0 18px var(--c),0 0 40px var(--c);transform-origin:left;animation:beam .45s ease-out forwards}
+@keyframes beam{0%{transform:translate(0,-50%) scaleX(0)}40%{transform:translate(0,-50%) scaleX(1);opacity:1}100%{transform:translate(0,-50%) scaleX(1) scaleY(.1);opacity:0}}
+.fx.dragonfly{animation:dragonfly .8s ease-in forwards}@keyframes dragonfly{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),-70%) scale(1.3);opacity:0}}
+.fx.galaxy{border-radius:50%;background:conic-gradient(#9775fa,#4c6ef5,#e64980,#9775fa);filter:blur(2px);opacity:.8;animation:galaxy .85s ease-out forwards;mix-blend-mode:screen}
+@keyframes galaxy{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.3) rotate(540deg);opacity:0}}
+.fx.pumsae{font-size:2.2rem;font-weight:900;color:#fff;-webkit-text-stroke:2px #000;text-shadow:3px 3px 0 #e03131;white-space:nowrap;animation:pumsae .9s ease-out forwards}
+@keyframes pumsae{0%{transform:translate(-50%,-50%) scale(.3) rotate(-10deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25) rotate(4deg);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+.fx.boomstar{animation:boomstar .5s ease-out forwards}@keyframes boomstar{0%{transform:translate(-50%,-50%) scale(.2)}50%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+.fxflash{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:.75;animation:fxflash .3s ease-out forwards}@keyframes fxflash{to{opacity:0}}
+.arena.bigshake{animation:bigshake .45s}@keyframes bigshake{15%{transform:translate(calc(var(--sh) * -1),calc(var(--sh) * .5))}30%{transform:translate(var(--sh),calc(var(--sh) * -.5))}45%{transform:translate(calc(var(--sh) * -.7),0)}60%{transform:translate(calc(var(--sh) * .6),calc(var(--sh) * .3))}80%{transform:translate(calc(var(--sh) * -.3),0)}}
+.fighter .pix.knock{animation:knock .5s ease-out}@keyframes knock{30%{transform:translateX(28%) rotate(14deg)}}
+.fighter .pix.flyaway{animation:flyaway .9s ease-in forwards}@keyframes flyaway{0%{transform:none}30%{transform:translate(40%,-30%) rotate(200deg)}100%{transform:translate(260%,-180%) rotate(900deg) scale(.2);opacity:0}}
+.tkdkick{animation:tkdkick .5s ease-out}@keyframes tkdkick{0%{transform:none}25%{transform:translate(20%,-35%) rotate(-25deg)}50%{transform:translate(70%,-25%) rotate(-70deg)}75%{transform:translate(40%,-10%) rotate(-20deg)}100%{transform:none}}
+.pethop{animation:pethop .45s}@keyframes pethop{40%{transform:translateY(-40%) scale(1.15)}}
 </style>
 </head>
 <body>
@@ -2855,6 +2894,96 @@ function fishingScreen(kind){
   else if(state==='bite'){ clearTimeout(timer); quiz(); }
  };
  btn.onclick=go; pond.onclick=go;
+}
+
+// ================= 화려한 공격 이펙트 + 소리 =================
+let FXNOISE=null;
+function fxNoiseBuf(){ const ctx=audioCtx(); if(!ctx) return null; if(FXNOISE) return FXNOISE; const n=ctx.sampleRate*1.5, b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; return FXNOISE=b; }
+function fxSound(kind,delay){
+ if(!S.settings.sound) return; const ctx=audioCtx(); if(!ctx||!SFX_BUS) return; delay=delay||0;
+ try{ const t=ctx.currentTime+delay;
+  const noise=(dur,type,f0,f1,vol,q)=>{ const s=ctx.createBufferSource(); s.buffer=fxNoiseBuf(); const f=ctx.createBiquadFilter(); f.type=type; f.Q.value=q||1; f.frequency.setValueAtTime(f0,t); f.frequency.exponentialRampToValueAtTime(f1,t+dur); const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); s.connect(f); f.connect(g); g.connect(SFX_BUS); s.start(t); s.stop(t+dur+0.05); };
+  const osc=(dur,type,f0,f1,vol,at)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; const st=t+(at||0); o.frequency.setValueAtTime(f0,st); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),st+dur); g.gain.setValueAtTime(0.0001,st); g.gain.exponentialRampToValueAtTime(vol,st+0.01); g.gain.exponentialRampToValueAtTime(0.0001,st+dur); o.connect(g); g.connect(SFX_BUS); o.start(st); o.stop(st+dur+0.05); };
+  if(kind==='whoosh'){ noise(0.35,'bandpass',400,3500,0.35,1.5); }
+  else if(kind==='slash'){ noise(0.22,'highpass',2500,7000,0.3); osc(0.18,'sawtooth',1400,500,0.05); }
+  else if(kind==='thunder'){ noise(0.08,'highpass',3000,6000,0.5); noise(1.2,'lowpass',1800,90,0.7); osc(0.9,'sawtooth',70,35,0.12,0.05); }
+  else if(kind==='rumble'){ noise(0.9,'lowpass',400,40,0.8); osc(0.7,'sine',90,30,0.35); }
+  else if(kind==='magic'){ [1047,1319,1568,2093,2637].forEach((f,i)=>osc(0.35,'sine',f,f*1.02,0.07,i*0.05)); }
+  else if(kind==='fire'){ noise(0.7,'bandpass',900,300,0.45,0.8); for(let i=0;i<6;i++) osc(0.04,'square',200+Math.random()*400,100,0.04,0.05+i*0.08); }
+  else if(kind==='beam'){ osc(0.5,'sawtooth',220,880,0.08); osc(0.5,'square',110,440,0.05); noise(0.4,'bandpass',1500,4000,0.2,4); }
+  else if(kind==='arrow'){ for(let i=0;i<3;i++){ const tt=i*0.07; const s=ctx.createBufferSource(); s.buffer=fxNoiseBuf(); const f=ctx.createBiquadFilter(); f.type='bandpass'; f.Q.value=3; f.frequency.setValueAtTime(2000,t+tt); f.frequency.exponentialRampToValueAtTime(5000,t+tt+0.15); const g=ctx.createGain(); g.gain.setValueAtTime(0.25,t+tt); g.gain.exponentialRampToValueAtTime(0.0001,t+tt+0.16); s.connect(f); f.connect(g); g.connect(SFX_BUS); s.start(t+tt); s.stop(t+tt+0.2); } }
+  else if(kind==='boom'){ noise(0.6,'lowpass',2500,60,0.9); osc(0.5,'sine',140,40,0.5); }
+  else if(kind==='kick'){ noise(0.15,'bandpass',600,2500,0.4,2); osc(0.15,'sine',200,60,0.5,0.12); noise(0.12,'lowpass',3000,200,0.6); }
+  else if(kind==='fly'){ osc(0.6,'triangle',900,150,0.1); noise(0.6,'bandpass',3000,500,0.2,2); }
+ }catch(e){}
+}
+const FX_WEAPON={
+ stick:{fx:['slash'],col:'#d7b38a'},
+ iron_sword:{fx:['slash','wind'],col:'#e9ecef'}, gold_sword:{fx:['slash','wind','spark'],col:'#ffd43b'}, dia_sword:{fx:['slash','slash2','wind','spark'],col:'#66fcf1'},
+ iron_bow:{fx:['arrows'],n:3,col:'#adb5bd'}, gold_bow:{fx:['arrows','wind'],n:5,col:'#ffd43b'}, dia_bow:{fx:['arrows','wind','spark'],n:7,col:'#66fcf1'},
+ iron_axe:{fx:['crack'],col:'#adb5bd'}, gold_axe:{fx:['crack','dust'],col:'#ffd43b'}, dia_axe:{fx:['crack','dust','spark'],col:'#66fcf1'},
+ star_wand:{fx:['stars','magic'],col:'#ffe066'}, fire_axe:{fx:['crack','fire','dust'],col:'#ff6b00'}, rainbow_bow:{fx:['arrows','rainbow'],n:7,col:'#e64980',rb:true},
+ lightsaber:{fx:['beam','slash','spark'],col:'#66fcf1'}, thunder:{fx:['lightning','crack','flash'],col:'#ffd43b'}, legend_sword:{fx:['slash','slash2','lightning','wind','flash'],col:'#ffd43b'},
+ star_sword:{fx:['slash','slash2','stars','wind'],col:'#a5d8ff'}, dragon_bow:{fx:['arrows','dragon','fire'],n:6,col:'#51cf66'}, cookie_axe:{fx:['crack','cookie','dust'],col:'#d9a066'},
+ galaxy_sword:{fx:['slash','slash2','galaxy','lightning','flash'],col:'#9775fa'}
+};
+const FX_ARMOR={1:['dust'],2:['spark'],3:['spark'],4:['spark'],6:['shuriken'],7:['shield'],8:['fire'],9:['stars'],10:['rainbow']};
+const FX_LOOK={dress:['hearts'],dress_b:['hearts'],fairy:['stars'],hanbok_b:['petal'],hanbok_p:['petal'],hobbit:['leaf'],farmer:['leaf'],chef:['candy'],prince:['stars'],tkd:[]};
+const POOMSAE=['앞차기!','돌려차기!','옆차기!','뒤후려차기!','정권 지르기!','이단 옆차기!','회오리 발차기!'];
+function isTKD(){ return S.look==='tkd' || (!S.look && OUTFITS[S.armor] && OUTFITS[S.armor].name.indexOf('태권도')===0); }
+function fxLayer(){ const bt=$('#bt'); if(!bt) return null; let l=$('#fxl'); if(!l){ l=document.createElement('div'); l.id='fxl'; l.className='fxlayer'; bt.appendChild(l); } return l; }
+function fxPos(id){ const bt=$('#bt'), el=document.getElementById(id); if(!bt||!el) return {x:0,y:0,w:0,h:0}; const r=el.getBoundingClientRect(), r0=bt.getBoundingClientRect(); return {x:r.left-r0.left+r.width/2,y:r.top-r0.top+r.height*0.55,w:r.width,h:r.height,bottom:r.bottom-r0.top}; }
+function fxEl(html,cls,x,y,life,style){ const l=fxLayer(); if(!l) return; const e=document.createElement('div'); e.className='fx '+cls; e.innerHTML=html||''; e.style.left=x+'px'; e.style.top=y+'px'; if(style) e.setAttribute('style',e.getAttribute('style')+';'+style); l.appendChild(e); setTimeout(()=>e.remove(),life||900); return e; }
+function boltSVG(h,col){ let pts='', x=30, y=0; const seg=7; for(let i=0;i<=seg;i++){ pts+=`${x},${y} `; y+=h/seg; x=30+(Math.random()*40-20); } return `<svg width="60" height="${h}" viewBox="0 0 60 ${h}"><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="bevel"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="3"/></svg>`; }
+function crackSVG(col){ let p=''; for(let k=0;k<5;k++){ let x=100,y=20; const dx=(k-2)*22; p+=`M${x},${y} `; for(let i=0;i<4;i++){ x+=dx/2+Math.random()*16-8; y+=Math.random()*6-1; p+=`L${x.toFixed(0)},${y.toFixed(0)} `; } } return `<svg width="200" height="40" viewBox="0 0 200 40"><path d="${p}" stroke="#1a0f05" stroke-width="5" fill="none"/><path d="${p}" stroke="${col}" stroke-width="2" fill="none" opacity=".8"/></svg>`; }
+function playFx(name,w,h,m,big){
+ const c=w.col||'#fff', rb=['#ff6b6b','#ffa94d','#ffe066','#69db7c','#4dabf7','#9775fa'];
+ const rnd=(a)=>Math.random()*a-a/2;
+ switch(name){
+  case 'slash': fxEl('','slash',m.x,m.y,500,`--c:${c};width:${m.w*1.4}px;height:${m.w*1.4}px`); fxSound('slash',0.05); break;
+  case 'slash2': setTimeout(()=>{ fxEl('','slash r2',m.x,m.y,500,`--c:${c};width:${m.w*1.3}px;height:${m.w*1.3}px`); fxSound('slash'); },140); break;
+  case 'wind': for(let i=0;i<6;i++) fxEl('','wind',h.x+rnd(40),h.y-h.h*0.3+i*h.h*0.12,600,`--dx:${m.x-h.x}px;animation-delay:${i*0.03}s;--c:${c}`); fxSound('whoosh'); break;
+  case 'spark': for(let i=0;i<10;i++){ const a=Math.random()*Math.PI*2, d=40+Math.random()*80; fxEl('','spark',m.x,m.y,650,`--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;--c:${c};animation-delay:.2s`); } break;
+  case 'arrows': { const n=w.n||3; for(let i=0;i<n;i++){ fxEl('➶','arrow',h.x+20,h.y-10+rnd(h.h*0.4),520,`--dx:${m.x-h.x-20}px;--dy:${rnd(30)}px;animation-delay:${i*0.05}s;color:${w.rb?rb[i%6]:c}`); } fxSound('arrow'); break; }
+  case 'crack': { const e=fxEl(crackSVG(c),'crack',m.x,m.bottom-8,1100,`width:${m.w*1.8}px`); fxSound('rumble',0.1); fxEl('','shock',m.x,m.bottom-6,700,`--c:${c}`); shakeArena(big?14:8); break; }
+  case 'dust': for(let i=0;i<8;i++) fxEl('','dust',m.x+rnd(m.w),m.bottom-10,800,`--tx:${rnd(140)}px;animation-delay:${0.15+Math.random()*0.1}s`); break;
+  case 'lightning': for(let i=0;i<(big?4:2);i++) setTimeout(()=>{ fxEl(boltSVG(m.y+40,c),'bolt',m.x+rnd(m.w*0.8),0,420); if(i===0) fxSound('thunder'); },i*110); flash('#fff'); break;
+  case 'flash': flash(c); break;
+  case 'fire': for(let i=0;i<9;i++) fxEl('🔥','emo',m.x+rnd(m.w),m.y+rnd(m.h*0.6),800,`font-size:${24+Math.random()*28}px;animation:fireup .8s ${i*0.04}s forwards`); fxSound('fire',0.1); break;
+  case 'stars': for(let i=0;i<12;i++){ const a=Math.random()*Math.PI*2, d=50+Math.random()*90; fxEl(['⭐','✨','🌟'][i%3],'emo burst',m.x,m.y,900,`--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;font-size:${18+Math.random()*16}px`); } fxSound('magic',0.05); break;
+  case 'magic': fxEl('','ring',m.x,m.y,700,`--c:${c}`); break;
+  case 'rainbow': fxEl('','rainbow',m.x,m.y,800,`width:${m.w*1.6}px;height:${m.w*0.8}px`); fxSound('magic'); break;
+  case 'beam': fxEl('','beam',h.x,m.y-10,500,`width:${m.x-h.x}px;--c:${c}`); fxSound('beam'); break;
+  case 'dragon': fxEl('🐉','emo dragonfly',h.x,m.y-m.h*0.3,900,`--dx:${m.x-h.x+60}px;font-size:${m.h*0.6}px`); fxSound('fire',0.2); break;
+  case 'cookie': for(let i=0;i<8;i++){ const a=Math.random()*Math.PI*2, d=50+Math.random()*70; fxEl('🍪','emo burst',m.x,m.y,900,`--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;font-size:22px`); } break;
+  case 'galaxy': fxEl('','galaxy',m.x,m.y,900,`width:${m.w*1.6}px;height:${m.w*1.6}px`); for(let i=0;i<10;i++){ const a=Math.random()*Math.PI*2, d=60+Math.random()*80; fxEl(['✦','✧','⭐'][i%3],'emo burst',m.x,m.y,900,`--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;color:#e5dbff;font-size:22px`); } fxSound('magic'); break;
+  case 'shuriken': for(let i=0;i<3;i++) fxEl('✴️','emo shuri',h.x,h.y-10+i*14,520,`--dx:${m.x-h.x}px;animation-delay:${i*0.06}s;font-size:26px`); fxSound('arrow',0.05); break;
+  case 'shield': fxEl('','ring gold',h.x,h.y,700,`--c:#ffd43b`); break;
+  case 'hearts': case 'petal': case 'leaf': case 'candy': { const em={hearts:'💖',petal:'🌸',leaf:'🍃',candy:'🍬'}[name]; for(let i=0;i<7;i++){ const a=Math.random()*Math.PI*2, d=40+Math.random()*70; fxEl(em,'emo burst',m.x,m.y,900,`--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;font-size:20px`); } break; }
+ }
+}
+function flash(c){ const bt=$('#bt'); if(!bt) return; const f=document.createElement('div'); f.className='fxflash'; f.style.background=c||'#fff'; bt.appendChild(f); setTimeout(()=>f.remove(),350); }
+function shakeArena(px){ const ar=$('#arena'); if(!ar) return; ar.style.setProperty('--sh',px+'px'); ar.classList.remove('bigshake'); void ar.offsetWidth; ar.classList.add('bigshake'); setTimeout(()=>ar.classList.remove('bigshake'),500); }
+function doHit(dmg,crit){
+ if(!B) return; B.hp=Math.max(0,B.hp-dmg); const kill=B.hp<=0;
+ const w=Object.assign({fx:['slash'],col:'#fff'},FX_WEAPON[S.weapon]||{}), h=fxPos('fh'), m=fxPos('fm'), big=crit||kill||B.mon.boss;
+ const tkd=isTKD();
+ if(tkd){ anim('fh','tkdkick'); fxSound('kick'); const p=pick(POOMSAE); setTimeout(()=>fxEl(`🥋 ${p}`,'pumsae',m.x,m.y-m.h*0.55,900),120); setTimeout(()=>fxEl('💥','emo boomstar',m.x,m.y,500,'font-size:70px'),260); }
+ else { anim('fh','lunge'); fxSound('whoosh'); }
+ setTimeout(()=>{ if(!$('#fm')) return; w.fx.forEach(f=>playFx(f,w,h,m,big)); (FX_ARMOR[S.armor]&&!S.look?FX_ARMOR[S.armor]:[]).concat(S.look&&FX_LOOK[S.look]?FX_LOOK[S.look]:[]).forEach(f=>playFx(f,{col:w.col},h,m,big)); },tkd?160:120);
+ setTimeout(()=>{ if(!$('#fm')) return; anim('fm','shake'); crit?SFX.crit():SFX.hit(); floatText('fm',(crit?'크리티컬! ':'')+'-'+dmg,crit?'crit':'');
+  const i=$('#hpi'); if(i&&B) i.style.width=Math.round(B.hp/B.max*100)+'%'; const t=$('#hpt'); if(t&&B) t.textContent=B.hp+'/'+B.max;
+  if(big){ shakeArena(kill?18:12); fxSound('boom'); flash(crit?'#fff3bf':'#fff'); }
+  const im=$('#fm .pix'); if(im){ im.classList.remove('knock','flyaway'); void im.offsetWidth; im.classList.add(kill?'flyaway':'knock'); if(kill) fxSound('fly',0.1); }
+  if(S.pet){ anim('fp','pethop'); } },340);
+}
+
+// ----- 동물 친구: 어디에 있는지 알려 주기 -----
+const PET_HINT={squirrel:'🦖 공룡 계곡 서쪽',rabbit:'❄️ 얼음 산 남서쪽',dog:'🦖 공룡 계곡 남쪽',turtle:'🧊 얼음 동굴 안 (얼음 산 북쪽)',bear:'🌋 화산 동굴 안',mouse:'🌋 화산섬 남쪽',cat:'🌋 화산섬 동쪽',parrot:'🏰 드래곤 성 앞마당',panda:'🌋 화산섬 서쪽',eagle:'❄️ 얼음 산 북동쪽 꼭대기',penguin:'❄️ 얼음 산 서쪽',babydragon:'🏝️ 보물섬 안'};
+function petCards(sel){
+ return PET_ORDER.map(id=>{ const p=PETS[id], have=S.pets.includes(id), on=S.pet===id;
+  return `<button class="petcard ${have?'':'locked'} ${on?'on':''}" ${have?A(()=>{ S.pet=on?null:id; save(); toast(on?'혼자 다녀요':'🐾 '+p.name+'와(과) 함께!'); sel(); }):A(()=>toast('🔍 '+PET_HINT[id]+'의 우리 🔒에 갇혀 있어요!'))}>
+   <div class="pcimg">${img(petURL(id),'100%',have?'':'sil')}</div><b>${have?p.name:'???'}</b><small>${have?p.note:'📍 '+(PET_HINT[id]||'어딘가')}</small>${on?'<span class="tag">함께 다니는 중</span>':''}</button>`; }).join('');
 }
 
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
