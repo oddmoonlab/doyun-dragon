@@ -2197,7 +2197,7 @@ function arrive(){
  const link=m.links[h.x+','+h.y];
  if(link){ WV.path=[]; WV.goal=null; save(); goMap(link[0],link[1],link[2]); return; }
  const z=tileZone(tileAt(m,h.x,h.y),m);
- if(z!=null){ S.steps=(S.steps||0)+1; if(S.steps>=6 && Math.random()<((typeof shoeFx==='function'&&shoeFx('calm'))?0.07:0.1)){ S.steps=0; WV.path=[]; WV.goal=null; save(); encounter(z); return; } }
+ if(z!=null){ S.steps=(S.steps||0)+1; if(S.steps>=14 && Math.random()<((typeof shoeFx==='function'&&shoeFx('calm'))?0.04:0.06)){ S.steps=0; WV.path=[]; WV.goal=null; save(); encounter(z); return; } }
  if(typeof walkEvent==='function' && walkEvent(z)) return;
  if(S.steps%5===0) save();
 }
