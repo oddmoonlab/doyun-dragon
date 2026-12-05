@@ -2855,7 +2855,7 @@ function settingsScreen(){
    <h3>싸움마다 힌트 횟수</h3><div class="seg">${[1,2,3].map(n=>`<button class="segb ${S.settings.hints===n?'on':''}" ${A(()=>{S.settings.hints=n;save();settingsScreen();})}>${n}번</button>`).join('')}</div>
    <h3>효과음</h3><div class="seg"><button class="segb ${S.settings.sound?'on':''}" ${A(()=>{S.settings.sound=true;save();settingsScreen();})}>켜기 🔊</button><button class="segb ${!S.settings.sound?'on':''}" ${A(()=>{S.settings.sound=false;save();settingsScreen();})}>끄기 🔇</button></div>
    <h3>배경음악</h3><div class="seg"><button class="segb ${S.settings.music?'on':''}" ${A(()=>{ if(!S.settings.music) toggleMusic(); settingsScreen(); })}>켜기 🎵</button><button class="segb ${!S.settings.music?'on':''}" ${A(()=>{ if(S.settings.music) toggleMusic(); settingsScreen(); })}>끄기 🔇</button></div>
-   <h3>🎁 엄마·아빠 선물</h3><div class="seg"><button class="segb" ${A(()=>parentGate(giftScreen))}>🎁 도윤이에게 선물 보내기</button><button class="segb" ${A(()=>{S.hearts=4;save();toast('❤️ 가득');})}>❤️ 하트 채우기</button></div>
+   <h3>🎁 엄마·아빠 선물</h3><div class="seg"><button class="segb" ${A(()=>parentGate(giftScreen))}>🎁 도윤이에게 선물 보내기</button><button class="segb" ${A(()=>parentGate(levelScreen))}>🎚️ 레벨 바꾸기</button><button class="segb" ${A(()=>{S.hearts=4;save();toast('❤️ 가득');})}>❤️ 하트 채우기</button></div>
    <h3>저장</h3><div class="seg"><button class="segb danger" ${A(()=>modal('<h2>정말 지울까요?</h2><p>레벨, 황금, 진행 상황이 모두 사라져요. (설정은 남아요)</p>',[{label:'모두 지우기',cls:'red',fn:()=>{ keepPrev(); const k=S.settings; S=defState(); S.settings=k; SAVE_READY=true; saveNow(true); toast('처음 상태가 되었어요'); titleScreen(); }},{label:'취소',cls:'blue'}]))}>🗑️ 진행 상황 지우기</button>${(()=>{ try{ return localStorage.getItem(PREV_KEY)?`<button class="segb" ${A(restorePrev)}>♻️ 이전 기록 되살리기</button>`:''; }catch(e){ return ''; } })()}</div>
    <h3>저장 코드 (다른 기기로 옮기거나 따로 보관)</h3><div class="seg"><button class="segb" ${A(exportCode)}>📤 저장 코드 만들기</button><button class="segb" ${A(importCode)}>📥 저장 코드 불러오기</button></div>
    <p class="small">진행 상황은 이 기기의 브라우저에 자동 저장되고, 예비 저장도 2곳에 따로 해 둬요.${canSave?'':' ⚠️ 지금 브라우저는 저장이 안 돼요.'}</p>
@@ -4001,6 +4001,18 @@ let DAILY_TOLD='';
 setInterval(()=>{ try{ if(!WV.active||WV.msg||document.getElementById('ov')) return; const d=ensureDaily(); if(!d.stamped && DAILY_TOLD!==d.date){ DAILY_TOLD=d.date; toast('📅 오늘의 출석 도장을 찍어요! 오른쪽 📅 이벤트 버튼'); SFX.hint(); } }catch(e){} },2500);
 // 우주는 고른 단계보다 어려운 문제가 섞이지 않게
 function genCosmo(d){ const list=COSMO_Q.filter(x=>x.lv<=d); const q=pickFresh('cosmo'+d,list.length?list:COSMO_Q,x=>x.key); return {cat:'cosmo',type:'choice',html:`<div class="qemoji">${q.e}</div><div class="qtext">${q.q}</div>`,choices:mkChoices(q.a,q.w),answer:q.a,answerLabel:q.a,explain:q.x,hints:[{text:q.h},{fifty:true}]}; }
+// ----- 보호자: 레벨 바꾸기 -----
+function levelScreen(){
+ WV.active=false; S._lvSet=S._lvSet||S.level;
+ const v=S._lvSet, b=(d,l)=>`<button class="btn big ${d<0?'brown':'green'}" ${A(()=>{ S._lvSet=Math.max(1,Math.min(MAX_LV,S._lvSet+d)); levelScreen(); })}>${l}</button>`;
+ const next=AREAS.map((a,i)=>({a,i})).filter(o=>o.a.bossLv>v).sort((x,y)=>x.a.bossLv-y.a.bossLv)[0];
+ screen(`${topbar('🎚️ 레벨 바꾸기',()=>{ S._lvSet=null; settingsScreen(); },'◀ 설정')}<div class="center"><p>지금 레벨: <b>Lv.${S.level}</b></p>
+  <div style="font-size:4rem;font-weight:900;margin:10px">Lv.${v}</div>
+  <div class="seg" style="justify-content:center">${b(-5,'−5')}${b(-1,'−1')}${b(1,'+1')}${b(5,'+5')}</div>
+  <p class="small">공격력 ${WEAPONS[S.weapon].atk+Math.floor(v/3)} · ${next?`다음 보스: ${next.a.emoji} ${next.a.name} (Lv.${next.a.bossLv})`:'모든 보스와 싸울 수 있어요'} · 마지막 드래곤 Lv.${FINAL_LV} · 최고 Lv.${MAX_LV}</p>
+  <button class="btn gold big" ${A(()=>{ S.level=S._lvSet; S.xp=0; S._lvSet=null; save(); updHud(); SFX.lvl(); toast('🎚️ 레벨이 Lv.'+S.level+'(으)로 바뀌었어요'); settingsScreen(); })}>✅ Lv.${v}로 바꾸기</button>
+  <p class="small">경험치 막대는 0부터 다시 시작해요. 무기·장비·진행 기록은 그대로예요.</p></div>`,'shopbg');
+}
 
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
 load();
