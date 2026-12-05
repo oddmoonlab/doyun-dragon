@@ -2421,12 +2421,15 @@ function mathHint(a,b,op){
  if(op==='-'){ const a0=a%10,b0=b%10,b1=Math.floor(b/10);
   if(b<10 && a<20 && a>=10 && b>a0) return `${a}에서 ${a0}를 먼저 빼면 10, 그다음 ${b-a0}를 더 빼요`;
   if(b<10){ if(b>a0 && a0>0) return `${a} - ${a0} = ${a-a0}, 그다음 ${b-a0}를 더 빼요`; if(b>a0) return `${a}에서 ${b}만큼 거꾸로 세어 봐요`; return `일의 자리끼리 빼요: ${a0} - ${b} = ${a0-b}`; }
-  return `먼저 ${b1*10}을 빼요: ${a} - ${b1*10} = ${a-b1*10}<br>그다음 ${b0}를 더 빼요`; }
+  if(b0===0) return `십의 자리끼리 빼요: ${Math.floor(a/10)*10} - ${b1*10} = ${(Math.floor(a/10)-b1)*10}, 일의 자리 ${a0}${[0,1,3,6,7,8].includes(a0)?'은':'는'} 그대로!`;
+  const nj=n=>n+([0,1,3,6,7,8].includes(n%10)?'을':'를');
+  if(a0>=b0) return `십의 자리끼리: ${Math.floor(a/10)*10} - ${b1*10} = ${(Math.floor(a/10)-b1)*10}<br>일의 자리끼리: ${a0} - ${b0} = ${a0-b0}<br>두 수를 합쳐요!`;
+  return `먼저 ${nj(b1*10)} 빼요: ${a} - ${b1*10} = ${a-b1*10}<br>그다음 ${nj(b0)} 더 빼요 (${a-b1*10} - ${b0})`; }
  if(b<=6) return `${a}를 ${b}번 더해요: ${Array(b).fill(a).join(' + ')}`;
  return `${a}단을 외워 봐요! ${a} × ${b-1} = ${a*(b-1)} 이니까, 거기에 ${a}를 더해요`;
 }
 function genMath(d){
- const types = d===0?['add1','sub1','add21','sub21','tens','add21c'] : d===1?['add21c','sub21b','add22','add22','mul5','mul5','sub1'] : ['add22c','sub22','mul9','mul9','blank','story','add22c'];
+ const types = d===0?['add1','sub1','add21','sub21','tens','add21c','sub22n','sub22n'] : d===1?['add21c','add22','sub21b','sub22n','sub22n','sub22','sub22','mul5','mul5','sub1'] : ['add22c','sub22','sub22','sub22','mul9','mul9','blank','story','add22c'];
  const t=pick(types); let a,b,op='+',ans,html,hint,explain='';
  const fmt=(a,op,b)=>`<div class="mathq">${a} ${op} ${b} = <span class="qm">?</span></div>`;
  switch(t){
@@ -2441,6 +2444,7 @@ function genMath(d){
   case 'mul5': a=R(2,5); b=R(1,9); op='×'; break;
   case 'add22c': do{ a=R(13,69); b=R(11,89); }while((a%10)+(b%10)<10 || a+b>99); break;
   case 'sub22': do{ a=R(30,99); b=R(11,a-5); }while(b<10); op='-'; break;
+  case 'sub22n': { const a1=R(2,9),a0=R(1,9),b1=R(1,a1-1),b0=R(0,a0); a=a1*10+a0; b=b1*10+b0; op='-'; } break;
   case 'mul9': a=R(2,9); b=R(1,9); op='×'; break;
  }
  if(t==='blank'){ const f=rnd(3); let c;
