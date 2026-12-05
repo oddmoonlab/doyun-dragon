@@ -324,6 +324,7 @@ b{color:#ffe066}
 @keyframes shieldb{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}18%{transform:translate(-50%,-50%) scale(1.1);opacity:.95}30%{transform:translate(-50%,-50%) scale(1)}70%{opacity:.85}100%{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
 .fx.crystal{width:22px;transform:translate(-50%,-100%) scaleY(0);transform-origin:bottom;clip-path:polygon(50% 0,100% 30%,80% 100%,20% 100%,0 30%);background:linear-gradient(90deg,#c5f6fa,#66fcf1 45%,#1098ad);filter:drop-shadow(0 0 8px #66fcf1);animation:crystal .75s ease-out forwards}
 @keyframes crystal{0%{transform:translate(-50%,-100%) scaleY(0)}30%{transform:translate(-50%,-100%) scaleY(1.1)}70%{opacity:1;transform:translate(-50%,-100%) scaleY(1)}100%{opacity:0;transform:translate(-50%,-100%) scaleY(1)}}
+.seg.wrap{flex-wrap:wrap}.giftbox{font-size:12vmin;animation:giftpop .8s ease-out}@keyframes giftpop{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}.giftitem{animation:giftpop .9s .2s both}
 </style>
 </head>
 <body>
@@ -1548,6 +1549,7 @@ function zoneOfEnt(mk,e){ if(e.ai!=null) return e.ai; const m=MAPS[mk]; if(m.zon
 
 function worldView(){
  B=null; WV.active=false; cancelAnimationFrame(WV.raf);
+ if(typeof checkGifts==='function' && S.gifts && S.gifts.length) setTimeout(checkGifts,500);
  const m=curMap();
  playMusic(m.town?'town':({world:'field',cave:'dungeon',volc:'dungeon',castle:'castle',tower:'castle',island:'field',icecave:'dungeon'})[S.pos.m]||'field'); clearInterval(WV.mmTimer);
  screen(`<div class="wv" id="wv">
@@ -2283,7 +2285,7 @@ function settingsScreen(){
    <h3>싸움마다 힌트 횟수</h3><div class="seg">${[1,2,3].map(n=>`<button class="segb ${S.settings.hints===n?'on':''}" ${A(()=>{S.settings.hints=n;save();settingsScreen();})}>${n}번</button>`).join('')}</div>
    <h3>효과음</h3><div class="seg"><button class="segb ${S.settings.sound?'on':''}" ${A(()=>{S.settings.sound=true;save();settingsScreen();})}>켜기 🔊</button><button class="segb ${!S.settings.sound?'on':''}" ${A(()=>{S.settings.sound=false;save();settingsScreen();})}>끄기 🔇</button></div>
    <h3>배경음악</h3><div class="seg"><button class="segb ${S.settings.music?'on':''}" ${A(()=>{ if(!S.settings.music) toggleMusic(); settingsScreen(); })}>켜기 🎵</button><button class="segb ${!S.settings.music?'on':''}" ${A(()=>{ if(S.settings.music) toggleMusic(); settingsScreen(); })}>끄기 🔇</button></div>
-   <h3>보호자 선물</h3><div class="seg"><button class="segb" ${A(()=>{S.gold+=50;save();toast('💰 +50');})}>💰 황금 +50</button><button class="segb" ${A(()=>{S.potions=Math.min(9,S.potions+1);save();toast('🧪 +1');})}>🧪 포션 +1</button><button class="segb" ${A(()=>{S.hearts=4;save();toast('❤️ 가득');})}>❤️ 하트 채우기</button></div>
+   <h3>🎁 엄마·아빠 선물</h3><div class="seg"><button class="segb" ${A(()=>parentGate(giftScreen))}>🎁 도윤이에게 선물 보내기</button><button class="segb" ${A(()=>{S.hearts=4;save();toast('❤️ 가득');})}>❤️ 하트 채우기</button></div>
    <h3>저장</h3><div class="seg"><button class="segb danger" ${A(()=>modal('<h2>정말 지울까요?</h2><p>레벨, 황금, 진행 상황이 모두 사라져요. (설정은 남아요)</p>',[{label:'모두 지우기',cls:'red',fn:()=>{ keepPrev(); const k=S.settings; S=defState(); S.settings=k; SAVE_READY=true; saveNow(true); toast('처음 상태가 되었어요'); titleScreen(); }},{label:'취소',cls:'blue'}]))}>🗑️ 진행 상황 지우기</button>${(()=>{ try{ return localStorage.getItem(PREV_KEY)?`<button class="segb" ${A(restorePrev)}>♻️ 이전 기록 되살리기</button>`:''; }catch(e){ return ''; } })()}</div>
    <h3>저장 코드 (다른 기기로 옮기거나 따로 보관)</h3><div class="seg"><button class="segb" ${A(exportCode)}>📤 저장 코드 만들기</button><button class="segb" ${A(importCode)}>📥 저장 코드 불러오기</button></div>
    <p class="small">진행 상황은 이 기기의 브라우저에 자동 저장되고, 예비 저장도 2곳에 따로 해 둬요.${canSave?'':' ⚠️ 지금 브라우저는 저장이 안 돼요.'}</p>
@@ -3060,6 +3062,52 @@ function shieldFx(why){
  fxSound('magic'); floatText('fh','🛡️ 막았다!','block');
  const nm=(why&&why.indexOf('앵무새')>=0)?'🦜 앵무새가':(S.armor?'🛡️ '+josa(OUTFITS[S.armor].name,'이','가'):'🛡️ 도윤이가');
  battlePop(`${nm} 공격을 막았다!`,col);
+}
+
+// ================= 엄마·아빠 선물 =================
+function parentGate(next){
+ const a=12+Math.floor(Math.random()*30), b=6+Math.floor(Math.random()*4), ans=a*b;
+ modal(`<h2>👩 보호자 확인</h2><p>도윤이가 아닌 어른만 풀어 주세요!</p><p class="qtext big"><b>${a} × ${b} = ?</b></p><input id="pg" type="number" inputmode="numeric" style="font-size:1.6rem;width:8em;text-align:center;border:3px solid #000;border-radius:8px;padding:.2em">`,[{label:'확인',fn:()=>{}},{label:'취소',cls:'brown'}]);
+ const ov=$('#ov'); const okBtn=ov.querySelector('.mbtns .btn'); const inp=ov.querySelector('#pg'); setTimeout(()=>inp&&inp.focus(),200);
+ okBtn.onclick=e=>{ e.stopPropagation(); if(+inp.value===ans){ closeModal(); next(); } else { inp.value=''; inp.placeholder='다시!'; SFX.bad(); } };
+ inp.addEventListener('keydown',e=>{ if(e.key==='Enter') okBtn.onclick(e); });
+}
+const GIFT_MSGS=['사랑해 도윤아! 💕','오늘 공부 정말 잘했어! 👏','엄마 아빠가 응원해! 💪','멋진 용사 문도윤! ⚔️','드래곤 꼭 물리치자! 🐉'];
+function giftName(g){ if(g.k==='w') return WEAPONS[g.id].name; if(g.k==='a') return OUTFITS[g.id].name; if(g.k==='h') return HEADS[g.id].name; if(g.k==='l') return lookOf(g.id).name; if(g.k==='s') return shoeOf(g.id).name; if(g.k==='gold') return '황금 '+g.id; if(g.k==='p') return '포션 '+g.id+'개'; if(g.k==='sc') return '힌트 두루마리 '+g.id+'개'; return '선물'; }
+function giftPic(g,hgt){ if(g.k==='w') return img(weaponURL(g.id),hgt); if(g.k==='a') return img(heroURL(g.id,'stick',0,null,null),hgt); if(g.k==='h') return img(heroURL(0,'stick',g.id,null,null),hgt); if(g.k==='l') return img(heroURL(0,'stick',0,g.id,null),hgt); if(g.k==='s') return img(heroURL(0,'stick',0,null,g.id),hgt); return `<span style="font-size:${hgt}">${{gold:'💰',p:'🧪',sc:'📜'}[g.k]}</span>`; }
+function giftOwned(g){ if(g.k==='w') return S.weapons.includes(g.id); if(g.k==='a') return S.armors.includes(g.id); if(g.k==='h') return S.heads.includes(g.id); if(g.k==='l') return S.looks.includes(g.id); if(g.k==='s') return S.shoes.includes(g.id); return false; }
+function giftScreen(){
+ S._giftTab=S._giftTab||'w'; S._giftMsg=S._giftMsg==null?0:S._giftMsg; const tab=S._giftTab; WV.active=false;
+ let list=[];
+ if(tab==='w') list=Object.keys(WEAPONS).filter(k=>k!=='stick').map(k=>({k:'w',id:k,sub:`공격 ${WEAPONS[k].atk} · 원래 Lv.${WEAPONS[k].lv} 💰${WEAPONS[k].price}`}));
+ if(tab==='a') list=ARMORS.map((a,i)=>i?{k:'a',id:i,sub:`막기 ${a.block}% · 원래 Lv.${a.lv} 💰${a.price}`}:null).filter(Boolean);
+ if(tab==='h') list=HEADS.map((h,i)=>i?{k:'h',id:i,sub:(h.note||'')+(h.town?` · ${TOWN_INFO[h.town].name}`:'')}:null).filter(Boolean);
+ if(tab==='l') list=LOOKS.map(l=>({k:'l',id:l.id,sub:TOWN_INFO[l.town].name})).concat(SHOES.map(l=>({k:'s',id:l.id,sub:l.note})));
+ if(tab==='x') list=[{k:'gold',id:100},{k:'gold',id:300},{k:'gold',id:1000},{k:'p',id:1},{k:'p',id:3},{k:'sc',id:3}].map(g=>Object.assign(g,{sub:''}));
+ const rows=list.map(g=>{ const own=giftOwned(g), queued=(S.gifts||[]).some(x=>x.k===g.k&&x.id===g.id&&!['gold','p','sc'].includes(g.k));
+  return `<div class="item">${giftPic(g,'54px')}<div class="iinfo"><b>${giftName(g)}</b><small>${g.sub}</small></div>${own?'<span class="tag">이미 있어요</span>':queued?'<span class="tag">보냈어요 🎁</span>':`<button class="btn small pink" ${A(()=>sendGift(g))}>🎁 보내기</button>`}</div>`; }).join('');
+ const tb=(k,l)=>`<button class="segb ${tab===k?'on':''}" ${A(()=>{S._giftTab=k;giftScreen();})}>${l}</button>`;
+ const msgs=GIFT_MSGS.map((m,i)=>`<button class="segb ${S._giftMsg===i?'on':''}" ${A(()=>{S._giftMsg=i;giftScreen();})}>${m}</button>`).join('');
+ screen(`${topbar('🎁 도윤이에게 선물 보내기',settingsScreen,'◀ 설정')}<div class="shop one">
+  <p class="small">선물은 도윤이가 다음에 지도 화면으로 돌아오면 <b>"엄마 아빠가 보낸 선물!"</b> 상자로 열려요. 레벨이 모자라도 바로 쓸 수 있어요.</p>
+  <h3>💌 함께 보낼 말</h3><div class="seg wrap">${msgs}</div>
+  <div class="seg shoptabs">${tb('w','⚔️ 무기')}${tb('a','🛡️ 갑옷')}${tb('h','👑 모자')}${tb('l','👗 옷·신발')}${tb('x','💰 황금·물약')}</div>${rows}
+  ${(S.gifts||[]).length?`<p class="small">📦 아직 안 연 선물: ${S.gifts.map(giftName).join(', ')}</p>`:''}</div>`,'shopbg');
+}
+function sendGift(g){ S.gifts=S.gifts||[]; S.gifts.push({k:g.k,id:g.id,msg:GIFT_MSGS[S._giftMsg||0]}); save(); SFX.buy(); toast('🎁 '+giftName(g)+' 선물을 보냈어요!'); giftScreen(); }
+function applyGift(g){
+ if(g.k==='w'){ if(!S.weapons.includes(g.id)) S.weapons.push(g.id); S.weapon=g.id; }
+ else if(g.k==='a'){ if(!S.armors.includes(g.id)) S.armors.push(g.id); S.armor=g.id; S.look=null; }
+ else if(g.k==='h'){ if(!S.heads.includes(g.id)) S.heads.push(g.id); S.head=g.id; }
+ else if(g.k==='l'){ if(!S.looks.includes(g.id)) S.looks.push(g.id); S.look=g.id; }
+ else if(g.k==='s'){ if(!S.shoes.includes(g.id)) S.shoes.push(g.id); S.shoe=g.id; }
+ else if(g.k==='gold') S.gold+=g.id; else if(g.k==='p') S.potions=Math.min(9,S.potions+g.id); else if(g.k==='sc') S.scrolls+=g.id;
+}
+function checkGifts(){
+ if(!S.gifts||!S.gifts.length||B||document.getElementById('ov')) return;
+ const g=S.gifts.shift(); applyGift(g); save(); SFX.chest(); setTimeout(SFX.lvl,300);
+ const more=S.gifts.length;
+ modal(`<div class="giftbox">🎁</div>${img(momURL(),'13vmin','tilt')}${img(dadURL(),'13vmin','tilt2')}<h2>엄마 아빠가 보낸 선물!</h2><div class="giftitem">${giftPic(g,'18vmin')}</div><h2>${giftName(g)}</h2><p class="explain">💌 "${g.msg||'사랑해!'}"</p>${['w','a','h','l','s'].includes(g.k)?'<p>바로 장착했어요! 도윤이가 더 멋져졌어요 ✨</p>':''}`,[{label:more?`다음 선물 열기 (${more}개 더) 🎁`:'고마워요! 💕',fn:()=>{ if(more) checkGifts(); else worldView(); }}]);
 }
 
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
