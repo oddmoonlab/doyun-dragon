@@ -5258,6 +5258,85 @@ Object.assign(THEMES,{
  timet:{wall:'#c9a227',wall2:'#8a6d1a',floor:'#fff3bf',floor2:'#ffe8a3',glow:'#7048e8'}
 });
 
+// ================= 펫 모습 다르게 (사자·호랑이·여우·늑대 …) + 펫 진화 =================
+Object.assign(SPR,{
+ p_tiger:[".B........B.",".BB......BB.",".BLB.SS.BLB.",".BBBBSSBBBB.",".BBeBBBBeBB.",".SBWWnnWWBS.","WW.BWWWWB.WW","...BSBBSB..T","..BSBBBBSB.S","..BBSBBSBBTT","..BB....BB..","............"],
+ p_lion:["..MMMMMMMM..",".MMMMMMMMMM.","MMMBBBBBBMMM","MMBeBBBBeBMM","MMBBWnnWBBMM","MMMBWWWWBMMM",".MMMMMMMMMM.","...BBBBBB..T","..BBBBBBBB.T","..BBBBBBBBTM","..BB....BB..","............"],
+ p_fox:["B..........B","BB........BB","BEB......BEB","BBBBBBBBBBBB",".BBeBBBBeBB.",".LLBBBBBBLL.","..LLLnnLLL..","...BLLLLB...","..BBLLLLBTTT","..BBBBBBTTTW","..BB..BB.TWW","............"],
+ p_wolf:[".B........B.",".BB......BB.",".BEB....BEB.","BBBBBBBBBBBB","BBBeBBBBeBBB","LBBBBBBBBBBL","LLBBLnnLBBLL","..BLLLLLLB..","..BBLLLLBB.T","..BBBBBBBBTT","..BB....BB.T","............"],
+ p_monkey:["............","...BBBBBB...","..BBBBBBBB..","LBBLLLLLLBBL","LBLeLLLLeLBL",".BLLLnnLLLB.","..BLLLLLLB..","...BBBBBB...","..BBLLLLBB.T","..BBBBBBBB.T","..BB....BBTT","............"],
+ p_raccoon:[".K........K.",".KK......KK.",".KWWWWWWWWK.","KKKKWWWWKKKK","KeKKWWWWKKeK","WKKKWnnWKKKW","WWWWWWWWWWWW","...KKKKKK..W","..KKKKKKKK.K","..KKKKKKKKWK","..KK....KKK.","............"],
+ p_hedgehog:["............","..T.T.T.T...",".TBTBTBTBT..","TBTBTBTBTBT.","BTBTBTBTLLL.","TBTBTBTLLeL.","BTBTBTBLLLLn","TBTBTBTLLLL.",".BBBBBBBBBB.","..LL....LL..","............","............"],
+ p_koala:["BB........BB","BEB......BEB","BEEBBBBBBEEB",".BBBBBBBBBB.",".BBeBBBBeBB.",".BBBBnnBBBB.","..BBBnnBBB..","...BLLLLB...","..BBLLLLBB..","..BBLLLLBB..","..BB....BB..","............"],
+ p_deer:["..F.F..F.F..","...FF..FF...","....HHHH....","...HHHHHH...","...HeHHeH...","....HHnH....",".....HH.....","..BBBBBBBB.T","..BWBBWBBBTT","..BBBWBBWB..","..F.F..F.F..","............"]
+});
+// 이름으로 알맞은 모습 고르기
+(function(){
+ const RULE=[[/호랑이|백호/,'p_tiger',p=>({S:p.T||'#212529'})],[/사자|스핑크스/,'p_lion',p=>({M:p.T||'#e8590c'})],[/여우|구미호/,'p_fox',p=>({W:p.L||'#fff'})],[/늑대|펜리르/,'p_wolf',p=>({})],
+  [/원숭이/,'p_monkey',p=>({})],[/너구리/,'p_raccoon',p=>({})],[/고슴도치/,'p_hedgehog',p=>({T:p.B,B:p.T&&p.T!==p.B?p.T:'#3b2a1e'})],[/코알라/,'p_koala',p=>({})],[/사슴/,'p_deer',p=>({W:'#fff'})]];
+ Object.keys(PETS).forEach(k=>{ const p=PETS[k]; for(const [re,spr,extra] of RULE){ if(re.test(p.name) && !/용|유니콘/.test(p.name)){ if(spr==='p_deer' && p.spr!=='p_horse') break; p.pal=Object.assign({},p.pal,extra(p.pal)); p.spr=spr; break; } } });
+ // 너구리 색 (판다 팔레트 K/W 사용) · 코알라(곰 팔레트 B/E/L) · 원숭이(다람쥐 팔레트 B/L) 모두 그대로 맞음
+})();
+Object.keys(IMG).forEach(k=>{ if(k.indexOf('pet_')===0) delete IMG[k]; });
+
+// ----- 진화 -----
+const EVO_LV=[20,40];
+function petStage(id,lv){ const L=lv||petLv(id); return L>=EVO_LV[1]?3:L>=EVO_LV[0]?2:1; }
+function petName(id,lv){ const n=PETS[id].name, s=petStage(id,lv); if(s===1) return n;
+ const grown=n.replace(/^(아기|꼬마|새끼) /,''); const g2=grown===n?'멋진 '+n:grown; return s===2?g2:'👑 슈퍼 '+g2.replace(/^멋진 /,''); }
+const EVO_COL={'🔥':'#ff6b00','💧':'#339af0','🌿':'#40c057','⚡':'#fcc419','❄️':'#99e9f2','🌙':'#9775fa','✨':'#ffd43b','🪨':'#a9744f'};
+const _petURL8=petURL;
+petURL=function(id,stage){ const p=PETS[id]; if(stage==null) stage=S.pets&&S.pets.includes(id)?petStage(id):1; if(stage<=1) return _petURL8(id);
+ const key='pet_'+id+'_s'+stage; if(IMG[key]) return IMG[key];
+ const map=SPR[p.spr], h=map.length, w=map[0].length, top=stage===3?4:1, W2=w+2, H2=h+top+1, sc=8;
+ const c=document.createElement('canvas'); c.width=W2*sc; c.height=H2*sc; const x=c.getContext('2d');
+ const aura=stage===3?'#ffd43b':(EVO_COL[PEL[id]]||'#ffd43b');
+ const on=(xx,yy)=>yy>=0&&yy<h&&xx>=0&&xx<w&&map[yy][xx]!=='.'&&p.pal[map[yy][xx]];
+ x.globalAlpha=0.85;
+ for(let yy=-1;yy<=h;yy++) for(let xx=-1;xx<=w;xx++){ if(on(xx,yy)) continue; let n=false; for(let dy=-1;dy<=1&&!n;dy++) for(let dx=-1;dx<=1;dx++) if(on(xx+dx,yy+dy)){ n=true; break; } if(n){ x.fillStyle=aura; x.fillRect((xx+1)*sc,(yy+top)*sc,sc,sc); } }
+ x.globalAlpha=1; drawMap(x,map,p.pal,1,top,sc);
+ if(stage===3){ const cx=Math.floor(W2/2); x.fillStyle='#ffd43b'; [[cx-3,2],[cx-2,2],[cx-1,2],[cx,2],[cx+1,2],[cx+2,2],[cx-3,1],[cx-1,1],[cx+1,1],[cx-3,0],[cx,0],[cx+2,0],[cx+2,1]].forEach(([a,b])=>x.fillRect(a*sc,b*sc,sc,sc)); x.fillStyle='#e03131'; x.fillRect(cx*sc,1*sc,sc,sc); x.fillStyle='#4dabf7'; x.fillRect((cx-2)*sc,2*sc,sc,sc); x.fillRect((cx+1)*sc,2*sc,sc,sc); }
+ x.fillStyle='#fff'; [[0,top],[W2-1,top+2],[1,H2-2]].forEach(([a,b])=>{ x.fillRect(a*sc,b*sc,sc,sc); });
+ return IMG[key]=c.toDataURL(); };
+const _petStat8=petStat;
+petStat=function(id,lv){ const s=_petStat8(id,lv), st=petStage(id,s.lv), m=st===3?1.35:st===2?1.15:1; s.atk=Math.round(s.atk*m); s.hp=Math.round(s.hp*m); s.stage=st; return s; };
+const _petCard8=petCardHTML;
+petCardHTML=function(id,o){ o=o||{}; const lv=o.lv||petLv(id), have=o.show||S.pets.includes(id);
+ let h=_petCard8(id,o);
+ if(have){ const st=petStage(id,lv);
+  h=h.replace(/(<div class="pcimg">)[\s\S]*?(<\/div>)/,'$1'+img(petURL(id,st),'100%','')+'$2').replace('<b>'+PETS[id].name+'</b>','<b>'+petName(id,lv)+'</b>');
+  if(st>1) h=h.replace('<div class="pctop">','<span class="evotag s'+st+'">'+(st===3?'👑 최종 진화':'✨ 진화')+'</span><div class="pctop">');
+  if(st<3) h=h.replace('<div class="pcstat">','<small class="evonext">Lv.'+EVO_LV[st-1]+'에 '+(st===1?'진화!':'최종 진화!')+'</small><div class="pcstat">'); }
+ return h; };
+// 펫 대결 화면에도 진화 모습
+const _pbTurn8=pbTurn;
+pbTurn=function(st,anim){ _pbTurn8(st,anim); const ims=document.querySelectorAll('.pbimg img'); if(ims[0]) ims[0].src=petURL(st.myId); if(ims[1]) ims[1].src=petURL(st.en.id,petStage(st.en.id,st.en.lv)); const nm=document.querySelectorAll('.pbname'); if(nm[0]) nm[0].firstChild.textContent=petName(st.myId)+' '; if(nm[1]) nm[1].firstChild.textContent=petName(st.en.id,st.en.lv)+' '; };
+
+// ----- 레벨 오르면 진화 확인 -----
+function checkEvo(id,oldLv){ const a=petStage(id,oldLv), b=petStage(id); if(b>a){ S.evoQ=S.evoQ||[]; S.evoQ.push([id,b]); save(); } }
+const _pbEnd8=pbEnd;
+pbEnd=function(st,win){ const old=petLv(st.myId); _pbEnd8(st,win); checkEvo(st.myId,old); };
+// 함께 다니는 펫은 몬스터를 6번 이길 때마다 레벨 +1
+const _winBattle8=winBattle;
+winBattle=function(){ const pet=S.pet; _winBattle8(); if(pet && S.pets.includes(pet)){ S.petXp=S.petXp||{}; S.petXp[pet]=(S.petXp[pet]||0)+1; S.petLv=S.petLv||{};
+  if(S.petXp[pet]>=6 && petLv(pet)<PET_MAXLV){ S.petXp[pet]=0; const old=petLv(pet); S.petLv[pet]=old+1; setTimeout(()=>toast(`🐾 ${petName(pet)} Lv.${S.petLv[pet]}!`),1400); checkEvo(pet,old); } save(); } };
+const _worldView8=worldView;
+worldView=function(){ if(S.evoQ&&S.evoQ.length&&!window.EVOING){ const [id,st]=S.evoQ.shift(); save(); return evoScreen(id,st); } return _worldView8.apply(this,arguments); };
+function evoScreen(id,st){ window.EVOING=true; WV.active=false; cancelAnimationFrame(WV.raf);
+ const before=petURL(id,st-1), after=petURL(id,st), oldName=petName(id,st===3?EVO_LV[0]:1);
+ modal(`<h2>어? ${oldName}의 모습이…!</h2><div class="evobox"><img class="pix evoimg" id="evoA" src="${before}"><img class="pix evoimg evohide" id="evoB" src="${after}"></div><p id="evotxt">반짝반짝…</p>`,[]);
+ SFX.flyby&&SFX.flyby();
+ setTimeout(()=>{ const t=$('#evotxt'); if(t) t.textContent='두근두근… 빛이 나요!'; const a=$('#evoA'); if(a) a.classList.add('evoflash'); },900);
+ setTimeout(()=>{ SFX.lvl(); window.EVOING=false; const s=petStat(id);
+  modal(`<div class="bigemo">🎉✨</div><h2>${st===3?'최종 진화!':'진화했어요!'}</h2><div class="giftitem hatchcard">${petCardHTML(id,{})}</div><p><b>${petName(id)}</b>(으)로 진화! ⚔️ ${s.atk} · ❤️ ${s.hp}</p><p class="small">${st===2?`Lv.${EVO_LV[1]}이 되면 한 번 더 진화해요!`:'가장 강한 모습이에요! 👑'}</p>`,[{label:'멋지다!',fn:worldView}]); },2600);
+}
+(function(){ const st=document.createElement('style'); st.textContent=`
+.evotag{position:absolute;left:50%;top:-10px;transform:translateX(-50%);background:#7048e8;color:#fff;font-size:11px;font-weight:900;border-radius:8px;padding:1px 7px;white-space:nowrap;z-index:2}.evotag.s3{background:linear-gradient(90deg,#f59f00,#e03131)}
+.pcard small.evonext{color:#7048e8;font-weight:900}
+.evobox{position:relative;width:34vmin;height:34vmin;margin:8px auto}.evoimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.evohide{opacity:0}.evoflash{animation:evof .35s infinite alternate}@keyframes evof{from{filter:brightness(1)}to{filter:brightness(4) saturate(0)}}
+`; document.head.appendChild(st); })();
+
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
 load();
 titleScreen();
