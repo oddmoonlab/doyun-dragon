@@ -5337,6 +5337,40 @@ function evoScreen(id,st){ window.EVOING=true; WV.active=false; cancelAnimationF
 .evohide{opacity:0}.evoflash{animation:evof .35s infinite alternate}@keyframes evof{from{filter:brightness(1)}to{filter:brightness(4) saturate(0)}}
 `; document.head.appendChild(st); })();
 
+// ----- 특별한 펫 카드 테두리 · 잘 보이는 글자 -----
+const _petCard8b=petCardHTML;
+petCardHTML=function(id,o){ let h=_petCard8b(id,o); const st=PSTAR[id]||1, src=PET_SRC[id];
+ const rib=st>=5?'<span class="pcrib r5">🌈 전설</span>':st>=4?'<span class="pcrib r4">⭐ 특별</span>':'';
+ const badge=src==='egg'?'<span class="pcsrc">🥚 알 출신</span>':'';
+ return h.replace('<div class="pctop">',rib+badge+'<i class="pcgem g1"></i><i class="pcgem g2"></i><i class="pcgem g3"></i><i class="pcgem g4"></i><div class="pctop">'); };
+(function(){ const st=document.createElement('style'); st.textContent=`
+.eggchip{color:#3a2a10!important;font-weight:700}.eggchip b{color:#c92a2a!important;font-size:1.1em}
+.eggbar .small{color:#fff}
+.pcard{overflow:visible}
+.pcgem{display:none}
+.pcard.pc3{border:4px double #748ffc;background:linear-gradient(160deg,#ffffff,#e7ecff 60%,#dbe4ff)}
+.pcard.pc4{border:5px solid #e8a400;background:linear-gradient(160deg,#fff9db,#ffe066 55%,#fcc419);box-shadow:inset 0 0 0 3px #fff3bf,inset 0 0 0 5px #b07800,0 0 0 2px #7a4f00,0 4px 0 #7a4f00;overflow:hidden}
+.pcard.pc4::after{content:'';position:absolute;top:-60%;left:-60%;width:40%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(25deg);animation:pcshine 3s infinite;pointer-events:none}
+@keyframes pcshine{0%{left:-60%}60%,100%{left:130%}}
+.pcard.pc4 .pcgem,.pcard.pc5 .pcgem{display:block;position:absolute;width:10px;height:10px;transform:rotate(45deg);background:#e03131;border:2px solid #fff;z-index:2}
+.pcard.pc5 .pcgem{background:#7048e8}
+.pcgem.g1{left:-4px;top:-4px}.pcgem.g2{right:-4px;top:-4px}.pcgem.g3{left:-4px;bottom:-4px}.pcgem.g4{right:-4px;bottom:-4px}
+.pcard.pc5{border:6px solid transparent;background:linear-gradient(135deg,#fff0f6,#e5dbff,#d0ebff,#d3f9d8,#fff3bf,#ffe3e3) padding-box,linear-gradient(var(--a,120deg),#ff6b6b,#ffd43b,#51cf66,#4dabf7,#cc5de8,#ff6b6b) border-box;background-size:300% 300%,100% 100%;animation:pcholo 4s linear infinite,pcglow 1.6s infinite alternate;overflow:hidden}
+.pcard.pc5::after{content:'✦ ✧ ✦';position:absolute;top:30%;left:0;right:0;text-align:center;color:#fff;font-size:22px;text-shadow:0 0 6px #cc5de8;opacity:.0;animation:pcspark 2.4s infinite;pointer-events:none}
+@keyframes pcholo{0%{background-position:0% 50%,0 0}100%{background-position:300% 50%,0 0}}
+@keyframes pcspark{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.95;transform:scale(1.15)}}
+.pcrib{position:absolute;right:-2px;top:22px;z-index:3;font-size:11px;font-weight:900;padding:1px 6px;border-radius:6px 0 0 6px;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.pcrib.r4{background:linear-gradient(90deg,#f08c00,#e03131)}.pcrib.r5{background:linear-gradient(90deg,#7048e8,#e64980,#f08c00)}
+.pcsrc{position:absolute;left:-2px;top:22px;z-index:3;font-size:11px;font-weight:900;padding:1px 6px;border-radius:0 6px 6px 0;background:#1c7ed6;color:#fff}
+.pcard .pcstar{color:#e8590c!important;text-shadow:0 0 2px #fff,0 1px 0 #fff;font-size:14px}
+.pcard.pc4 .pcstar{color:#c92a2a!important}.pcard.pc5 .pcstar{color:#d6336c!important}
+.pcard small{color:#343a40!important}.pcard small.evonext{color:#5f3dc4!important;background:rgba(255,255,255,.7);border-radius:6px}
+.pcard.locked .pcrib,.pcard.locked .pcsrc{filter:none}
+.pcard .pcstat span{background:rgba(255,255,255,.75);color:#212529}
+.pcard.pc4 .evotag,.pcard.pc5 .evotag{top:1px}
+.hint-line2 .gold{color:#ffd43b;text-shadow:0 1px 0 #000}
+`; document.head.appendChild(st); })();
+
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
 load();
 titleScreen();
