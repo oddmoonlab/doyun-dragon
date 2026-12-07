@@ -2379,6 +2379,9 @@ function startMusic(name){
 }
 function playMusic(name){ MUSIC.want=name; if(MUSIC.cur===name) return; if(!AC){ return; } startMusic(name); }
 function jingle(name,after){ MUSIC.want=after; MUSIC.after=after; if(!AC) return; startMusic(name); }
+// ----- 미니맵 켜기/끄기 (진행 기록과 따로 저장) -----
+function mmOn(){ try{ return localStorage.getItem('dd_minimap')!=='off'; }catch(e){ return true; } }
+function toggleMinimap(){ const on=!mmOn(); try{ localStorage.setItem('dd_minimap',on?'on':'off'); }catch(e){} const w=document.getElementById('mmwrap'); if(w) w.classList.toggle('hide',!on); const b=document.getElementById('mmbtn'); if(b) b.textContent=on?'🗺️ 미니맵 끄기':'🗺️ 미니맵 켜기'; toast(on?'🗺️ 미니맵 켜짐':'🗺️ 미니맵 꺼짐'); }
 function toggleMusic(){ S.settings.music=!S.settings.music; save(); if(S.settings.music){ audioCtx(); startMusic(MUSIC.want); } else stopMusicNow(); toast(S.settings.music?'🎵 배경음악 켜짐':'🔇 배경음악 꺼짐'); const b=document.getElementById('musbtn'); if(b) b.textContent=S.settings.music?'🎵 음악':'🔇 음악'; }
 document.addEventListener('visibilitychange',()=>{ if(!AC) return; if(document.hidden) AC.suspend(); else AC.resume(); });
 
@@ -2583,9 +2586,9 @@ function worldView(){
   <canvas id="wc"></canvas>
   <div class="whud"><div class="wname">${m.name}</div><div class="hudinfo">${hudInner()}</div></div>
   <div class="wgoal">${goalText()}</div>
-  <div class="mmwrap" ${A(showMinimap)}><canvas id="mm"></canvas><div class="mml" id="mml"></div></div>
+  <div class="mmwrap${mmOn()?'':' hide'}" id="mmwrap" ${A(showMinimap)}><canvas id="mm"></canvas><div class="mml" id="mml"></div></div>
   <div class="taphint">👆 가고 싶은 곳을 눌러요</div>
-  <div class="wbtns">${(typeof canExitDungeon==='function'&&canExitDungeon())?`<button class="btn small exitbtn" ${A(exitDungeon)}>🚪 던전 나가기</button>`:''}<button class="btn small evbtn" ${A(()=>eventScreen())}>📅 이벤트${(typeof eventBadge==='function'&&eventBadge())?'<i class="evdot"></i>':''}</button><button class="btn small gold" ${A(shopMenu)}>🛒 상점</button><button class="btn small blue" ${A(bagScreen)}>🎒 가방</button><button class="btn small purple" ${A(()=>petScreen('world'))}>🐾 펫</button><button class="btn small" style="background:#e8590c" ${A(()=>dexScreen('world','mon'))}>📖 도감</button><button class="btn small red" ${A(()=>drinkPotion())}>🧪 마시기</button><button class="btn small" id="musbtn" ${A(toggleMusic)}>${S.settings.music?'🎵 음악':'🔇 음악'}</button><button class="btn small brown" ${A(titleScreen)}>⏏ 처음</button></div>
+  <div class="wbtns">${(typeof canExitDungeon==='function'&&canExitDungeon())?`<button class="btn small exitbtn" ${A(exitDungeon)}>🚪 던전 나가기</button>`:''}<button class="btn small evbtn" ${A(()=>eventScreen())}>📅 이벤트${(typeof eventBadge==='function'&&eventBadge())?'<i class="evdot"></i>':''}</button><button class="btn small gold" ${A(shopMenu)}>🛒 상점</button><button class="btn small blue" ${A(bagScreen)}>🎒 가방</button><button class="btn small purple" ${A(()=>petScreen('world'))}>🐾 펫</button><button class="btn small" style="background:#e8590c" ${A(()=>dexScreen('world','mon'))}>📖 도감</button><button class="btn small red" ${A(()=>drinkPotion())}>🧪 마시기</button><button class="btn small" id="mmbtn" ${A(toggleMinimap)}>${mmOn()?'🗺️ 미니맵 끄기':'🗺️ 미니맵 켜기'}</button><button class="btn small" id="musbtn" ${A(toggleMusic)}>${S.settings.music?'🎵 음악':'🔇 음악'}</button><button class="btn small brown" ${A(titleScreen)}>⏏ 처음</button></div>
   <div class="wmsg hide" id="wmsg"></div>
  </div>`,'nopad');
  const wv=$('#wv');
@@ -5497,10 +5500,16 @@ function fmtT(ms){ const m=Math.floor((ms||0)/60000), h=Math.floor(m/60); return
 function playToday(st){ st=st||S; return (st.playLog&&st.playLog[todayKey()])||0; }
 function limitMs(){ const L=(S.settings&&S.settings.limitMin)||0; if(!L) return 0; const ex=(S.limitExtra&&S.limitExtra[todayKey()])||0; return (L+ex)*60000; }
 function overLimit(){ const L=limitMs(); return L>0 && playToday()>=L; }
-let PLAY_TICK=0, LAST_REMIND=null;
-setInterval(()=>{ try{ if(typeof SAVE_READY==='undefined'||!SAVE_READY||document.visibilityState!=='visible') return;
- S.playLog=S.playLog||{}; const k=todayKey(); S.playLog[k]=(S.playLog[k]||0)+5000; S.playMs=(S.playMs||0)+5000; if(!S.playStart) S.playStart=k;
- PLAY_TICK++; if(PLAY_TICK%12===0){ const ks=Object.keys(S.playLog).sort(); while(ks.length>60) delete S.playLog[ks.shift()]; save(); if(WV.active) updHud();
+let PLAY_TICK=0, LAST_REMIND=null, PLAY_LAST=Date.now();
+// 실제 지난 시간으로 세기 (태블릿에서 타이머가 늦게 돌아도 정확하게) · 화면이 꺼져 있던 시간은 안 셈
+function addPlayTime(){ const now=Date.now(); let dt=now-PLAY_LAST; PLAY_LAST=now;
+ if(typeof SAVE_READY==='undefined'||!SAVE_READY||document.hidden===true) return 0;
+ if(!(dt>0)) return 0; if(dt>15000) dt=5000; // 오래 멈춰 있었으면(화면 꺼짐·잠자기) 5초만
+ S.playLog=S.playLog||{}; const k=todayKey(); S.playLog[k]=(S.playLog[k]||0)+dt; S.playMs=(S.playMs||0)+dt; if(!S.playStart) S.playStart=k; return dt; }
+function updTimeChip(){ const t='⏱️ 오늘 '+fmtT(playToday()); document.querySelectorAll('.timechip').forEach(c=>{ if(c.textContent!==t) c.textContent=t; }); }
+document.addEventListener('visibilitychange',()=>{ try{ if(document.hidden){ addPlayTime(); if(SAVE_READY) save(); } else PLAY_LAST=Date.now(); }catch(e){} });
+setInterval(()=>{ try{ if(!addPlayTime()) return; updTimeChip();
+ PLAY_TICK++; if(PLAY_TICK%6===0){ const ks=Object.keys(S.playLog).sort(); while(ks.length>60) delete S.playLog[ks.shift()]; save();
   const half=Math.floor(playToday()/1800000); if(LAST_REMIND==null) LAST_REMIND=half; else if(half>LAST_REMIND){ LAST_REMIND=half; if(WV.active && !(S.settings&&S.settings.noRemind)) toast(`⏱️ 오늘 ${fmtT(playToday())} 했어요! 잠깐 물 마시고 기지개 쭉~ 🙆`); }
   if(WV.active && overLimit()) limitModal(); }
  }catch(e){} },5000);
