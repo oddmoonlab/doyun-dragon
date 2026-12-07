@@ -3122,7 +3122,7 @@ function genType(d){
 function chestScene(ai,i){
  screen(`${topbar('🎁 보물상자',worldView,'◀ 돌아가기')}
   <div class="center"><div class="chestbox">${img(chestURL(false),'26vmin','wiggle')}</div><h2>자물쇠가 잠겨 있어요!</h2><p>놀이를 골라서 자물쇠를 열어요</p>
-  <div class="tbtns"><button class="btn purple big" ${A(()=>runMini('puzzle',ai,(r)=>chestReward(ai,i,r)))}>🧩 그림 퍼즐</button><button class="btn blue big" ${A(()=>runMini('chain',ai,(r)=>chestReward(ai,i,r)))}>🔤 끝말잇기</button></div></div>`);
+  <div class="tbtns"><button class="btn blue big" ${A(()=>runMini('memory',ai,(r)=>chestReward(ai,i,r)))}>🃏 기억력 카드</button><button class="btn purple big" ${A(()=>runMini('puzzle',ai,(r)=>chestReward(ai,i,r)))}>🧩 그림 퍼즐</button></div></div>`);
 }
 function chestReward(ai,i,perfect){
  const a=AREAS[ai]; const g=Math.round(a.chest*(perfect?1.5:1)*(0.85+Math.random()*0.3)); S.gold+=g; let extra='';
@@ -3132,7 +3132,7 @@ function chestReward(ai,i,perfect){
  modal(`${img(chestURL(true),'22vmin')}<h2>보물상자가 열렸어요!</h2><p class="reward">💰 +${g} 황금${perfect?' (실수 없이! 보너스)':''}</p>${extra}`,[{label:'계속 ▶',fn:worldView}]);
 }
 function gateScene(ai,i){
- const kinds=['puzzle','spell','chain']; let hsh=0; for(const ch of i) hsh+=ch.charCodeAt(0); const k=kinds[hsh%3];
+ const kinds=['memory','puzzle','spell','chain']; let hsh=0; for(const ch of i) hsh+=ch.charCodeAt(0); const k=kinds[hsh%4];
  const info={memory:['🃏 기억력 카드','같은 그림 카드 짝을 모두 찾아야 문이 열려요!'],puzzle:['🧩 그림 퍼즐','흩어진 그림 조각을 맞춰야 문이 열려요!'],spell:['⌨️ 주문 쓰기','문에 적힌 주문 3개를 똑같이 써야 열려요!'],chain:['🔤 끝말잇기 3연속','끝말잇기를 3번 맞혀야 문이 열려요!']}[k];
  screen(`${topbar('🚪 비밀의 문',worldView,'◀ 돌아가기')}<div class="center"><div class="bigemo door">🚪</div><h2>${info[0]}</h2><p>${info[1]}</p><button class="btn green big" ${A(()=>runMini(k,ai,()=>{ const g=12+ai*10; S.gold+=g; S.opened[i]=true; save(); SFX.gate(); modal(`<div class="bigemo">🚪✨</div><h2>문이 열렸어요!</h2><p class="reward">💰 +${g}</p>`,[{label:'계속 ▶',fn:worldView}]); }))}>도전!</button></div>`);
 }
@@ -3201,7 +3201,7 @@ function finalBoss(){
 }
 function finalPhase2(){
  modal(`<div class="bigemo">🛡️🐉</div><h2>2단계: 비늘 방패!</h2><p>드래곤이 반짝이는 비늘 방패를 펼쳤어요!<br>같은 비늘 짝을 모두 찾아 방패를 깨뜨려요.</p><p class="warn">3번 틀릴 때마다 불꽃 공격 ❤️ -1</p>`,
-  [{label:'좋아!',fn:()=>runMini('puzzle',6,()=>{ SFX.win(); modal(`<div class="bigemo">💥</div><h2>방패가 와장창 깨졌어요!</h2><p>드래곤이 엄청 화가 났어요… 마지막 싸움이에요!</p>`,[{label:'⚔️ 마지막 싸움',cls:'red',fn:()=>startBattle(makeMon('dragon2'),{ai:6,node:null,boss:true,final:true,onWin:finalSpell})}]); },{penalty:true,forceDiff:2,noBack:true,onFail:faint})}]);
+  [{label:'좋아!',fn:()=>runMini('memory',6,()=>{ SFX.win(); modal(`<div class="bigemo">💥</div><h2>방패가 와장창 깨졌어요!</h2><p>드래곤이 엄청 화가 났어요… 마지막 싸움이에요!</p>`,[{label:'⚔️ 마지막 싸움',cls:'red',fn:()=>startBattle(makeMon('dragon2'),{ai:6,node:null,boss:true,final:true,onWin:finalSpell})}]); },{penalty:true,forceDiff:2,noBack:true,onFail:faint})}]);
 }
 function finalSpell(){
  const spell='엄마 아빠 사랑해요';
