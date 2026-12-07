@@ -3122,7 +3122,7 @@ function genType(d){
 function chestScene(ai,i){
  screen(`${topbar('🎁 보물상자',worldView,'◀ 돌아가기')}
   <div class="center"><div class="chestbox">${img(chestURL(false),'26vmin','wiggle')}</div><h2>자물쇠가 잠겨 있어요!</h2><p>놀이를 골라서 자물쇠를 열어요</p>
-  <div class="tbtns"><button class="btn blue big" ${A(()=>runMini('memory',ai,(r)=>chestReward(ai,i,r)))}>🃏 기억력 카드</button><button class="btn purple big" ${A(()=>runMini('puzzle',ai,(r)=>chestReward(ai,i,r)))}>🧩 그림 퍼즐</button></div></div>`);
+  <div class="tbtns"><button class="btn purple big" ${A(()=>runMini('puzzle',ai,(r)=>chestReward(ai,i,r)))}>🧩 그림 퍼즐</button><button class="btn blue big" ${A(()=>runMini('chain',ai,(r)=>chestReward(ai,i,r)))}>🔤 끝말잇기</button></div></div>`);
 }
 function chestReward(ai,i,perfect){
  const a=AREAS[ai]; const g=Math.round(a.chest*(perfect?1.5:1)*(0.85+Math.random()*0.3)); S.gold+=g; let extra='';
@@ -3132,7 +3132,7 @@ function chestReward(ai,i,perfect){
  modal(`${img(chestURL(true),'22vmin')}<h2>보물상자가 열렸어요!</h2><p class="reward">💰 +${g} 황금${perfect?' (실수 없이! 보너스)':''}</p>${extra}`,[{label:'계속 ▶',fn:worldView}]);
 }
 function gateScene(ai,i){
- const kinds=['memory','puzzle','spell','chain']; let hsh=0; for(const ch of i) hsh+=ch.charCodeAt(0); const k=kinds[hsh%4];
+ const kinds=['puzzle','spell','chain']; let hsh=0; for(const ch of i) hsh+=ch.charCodeAt(0); const k=kinds[hsh%3];
  const info={memory:['🃏 기억력 카드','같은 그림 카드 짝을 모두 찾아야 문이 열려요!'],puzzle:['🧩 그림 퍼즐','흩어진 그림 조각을 맞춰야 문이 열려요!'],spell:['⌨️ 주문 쓰기','문에 적힌 주문 3개를 똑같이 써야 열려요!'],chain:['🔤 끝말잇기 3연속','끝말잇기를 3번 맞혀야 문이 열려요!']}[k];
  screen(`${topbar('🚪 비밀의 문',worldView,'◀ 돌아가기')}<div class="center"><div class="bigemo door">🚪</div><h2>${info[0]}</h2><p>${info[1]}</p><button class="btn green big" ${A(()=>runMini(k,ai,()=>{ const g=12+ai*10; S.gold+=g; S.opened[i]=true; save(); SFX.gate(); modal(`<div class="bigemo">🚪✨</div><h2>문이 열렸어요!</h2><p class="reward">💰 +${g}</p>`,[{label:'계속 ▶',fn:worldView}]); }))}>도전!</button></div>`);
 }
@@ -3201,7 +3201,7 @@ function finalBoss(){
 }
 function finalPhase2(){
  modal(`<div class="bigemo">🛡️🐉</div><h2>2단계: 비늘 방패!</h2><p>드래곤이 반짝이는 비늘 방패를 펼쳤어요!<br>같은 비늘 짝을 모두 찾아 방패를 깨뜨려요.</p><p class="warn">3번 틀릴 때마다 불꽃 공격 ❤️ -1</p>`,
-  [{label:'좋아!',fn:()=>runMini('memory',6,()=>{ SFX.win(); modal(`<div class="bigemo">💥</div><h2>방패가 와장창 깨졌어요!</h2><p>드래곤이 엄청 화가 났어요… 마지막 싸움이에요!</p>`,[{label:'⚔️ 마지막 싸움',cls:'red',fn:()=>startBattle(makeMon('dragon2'),{ai:6,node:null,boss:true,final:true,onWin:finalSpell})}]); },{penalty:true,forceDiff:2,noBack:true,onFail:faint})}]);
+  [{label:'좋아!',fn:()=>runMini('puzzle',6,()=>{ SFX.win(); modal(`<div class="bigemo">💥</div><h2>방패가 와장창 깨졌어요!</h2><p>드래곤이 엄청 화가 났어요… 마지막 싸움이에요!</p>`,[{label:'⚔️ 마지막 싸움',cls:'red',fn:()=>startBattle(makeMon('dragon2'),{ai:6,node:null,boss:true,final:true,onWin:finalSpell})}]); },{penalty:true,forceDiff:2,noBack:true,onFail:faint})}]);
 }
 function finalSpell(){
  const spell='엄마 아빠 사랑해요';
@@ -5114,10 +5114,10 @@ petScreen=function(from){ if(from) PETFROM=from; WV.active=false; ensureDaily&&e
  const ord=S._petSort==='atk'?PET_ORDER.slice().sort((a,b)=>(S.pets.includes(b)-S.pets.includes(a))||petStat(b).atk-petStat(a).atk):PET_ORDER;
  const cards=ord.map(id=>{ const have=S.pets.includes(id), on=S.pet===id; return `<button class="petbtn" ${have?A(()=>{ S.pet=on?null:id; save(); toast(on?'혼자 다녀요':'🐾 '+PETS[id].name+'와(과) 함께!'); petScreen(); }):A(()=>toast('🔍 '+petSrcText(id)))}>${petCardHTML(id,{on})}</button>`; }).join('');
  screen(`${topbar('🐾 펫 가방',PETFROM==='bag'?bagScreen:worldView,'◀ 돌아가기')}
-  <div class="petbar"><span>친구 <b>${S.pets.length}/${PET_ORDER.length}</b> · ★5 <b>${S.pets.filter(p=>PSTAR[p]>=5).length}</b> · ★4 <b>${S.pets.filter(p=>PSTAR[p]===4).length}</b></span>
+  <div class="petbar"><span>친구 <b>${S.pets.length}/${PET_ORDER.length}</b> · ★6 이상 <b>${S.pets.filter(p=>petStat(p).star>=6).length}</b> · ★4~5 <b>${S.pets.filter(p=>{ const v=petStat(p).star; return v>=4&&v<6; }).length}</b></span>
   <button class="btn small red" ${A(()=>{ if(!S.pets.length) return toast('먼저 동물 친구를 구해요!'); if(left<=0) return toast('오늘 펫 대결은 다 했어요! 내일 또 만나요 🌙'); S.daily.pbattle=(S.daily.pbattle||0)+1; save(); petBattleIntro(wildPet(),{arena:true}); })}>🥊 펫 대결 (오늘 ${Math.max(0,left)}번)</button>
   <button class="btn small blue" ${A(()=>{ S._petSort=S._petSort==='atk'?'':'atk'; petScreen(); })}>${S._petSort==='atk'?'📖 도감 순서':'⚔️ 센 순서'}</button></div>
-  <div class="eggbar">${eggsHTML()}</div><p class="hint-line2">눌러서 데리고 다닐 친구를 골라요. <span class="gold">황금 카드</span>는 ★4 · <span class="rb">무지개 카드</span>는 ★5 전설!</p><div class="petgrid">${cards}</div>`,'shopbg');
+  <div class="eggbar">${eggsHTML()}</div><p class="hint-line2">눌러서 데리고 다닐 친구를 골라요. <span class="gold">황금</span> ★4~5 · <span class="rb">무지개</span> ★6~7 · <span class="rb">우주</span> ★8 신화! 진화하면 별이 늘어나요 🌈</p><div class="petgrid">${cards}</div>`,'shopbg');
 };
 
 // ----- 상대 펫 고르기 -----
@@ -5369,6 +5369,44 @@ petCardHTML=function(id,o){ let h=_petCard8b(id,o); const st=PSTAR[id]||1, src=P
 .pcard .pcstat span{background:rgba(255,255,255,.75);color:#212529}
 .pcard.pc4 .evotag,.pcard.pc5 .evotag{top:1px}
 .hint-line2 .gold{color:#ffd43b;text-shadow:0 1px 0 #000}
+`; document.head.appendChild(st); })();
+
+// ================= 별 8개까지 · 진화하면 무지개 별 =================
+['blackdragonL','whitedragonL','jujak','cheongryong','pegasus','fenrir','galaxydragon','phoenixking','timeowl','shadowdragon','goldendragon','krakenpup'].forEach(k=>{ if(PETS[k]) PSTAR[k]=6; });
+EGG_PETS.forEach(p=>{ p[5]=PSTAR[p[0]]; });
+const STAR_ATK=[0,40,60,85,120,160,200,245,290], STAR_HP=[0,60,90,120,160,200,250,300,360];
+petStat=function(id,lv){ const b=PSTAR[id]||2, L=lv||petLv(id), v=petHash(id)%11-5, st=petStage(id,L), m=st===3?1.35:st===2?1.15:1;
+ return {star:Math.min(8,b+st-1),base:b,stage:st,el:PEL[id]||'🪨',atk:Math.round((STAR_ATK[b]+v+L*2)*m),hp:Math.round((STAR_HP[b]+v*2+L*5)*m),lv:L}; };
+const RBC=['#ff2d2d','#ff8c1a','#ffd000','#22c55e','#1aa3ff','#4c6ef5','#a35cff','#ff4fb8'];
+function starsHTML(s){ let h=''; for(let i=0;i<8;i++){ if(i<s.star){ const rb=s.stage>1; h+=`<i class="st ${rb?'rbs':''} ${i>=s.base?'plus':''}" ${rb?`style="color:${RBC[i]}!important;animation-delay:${i*0.12}s"`:''}>★</i>`; } else h+='<i class="st off">☆</i>'; } return h; }
+starsTxt=function(n){ return '★'.repeat(n)+'☆'.repeat(Math.max(0,8-n)); };
+const _petCard8c=petCardHTML;
+petCardHTML=function(id,o){ o=o||{}; let h=_petCard8c(id,o); const s=petStat(id,o.lv), d=s.star;
+ h=h.replace(/class="pcard (pc\d)? ?/,'class="pcard '+(d>=8?'pc8 pc5':d>=6?'pc5':d>=4?'pc4':d>=3?'pc3':'')+' ');
+ h=h.replace(/<span class="pcstar">[^<]*<\/span>/,'<span class="pcstar">'+starsHTML(s)+'</span>');
+ h=h.replace(/<span class="pcrib r\d">[^<]*<\/span>/,d>=8?'<span class="pcrib r8">🌌 신화</span>':d>=6?'<span class="pcrib r5">🌈 전설</span>':d>=4?'<span class="pcrib r4">⭐ 특별</span>':'');
+ return h; };
+hatchPick=function(k){ const own=x=>S.pets.includes(x), r=Math.random(), E=st=>EGG_PETS.filter(p=>p[5]===st).map(p=>p[0]); let pool;
+ if(k==='rainbow') pool=r<0.5?E(6):E(5);
+ else if(k==='gold') pool=r<0.08?E(6):r<0.45?E(5):E(4);
+ else pool=r<0.02?E(6):r<0.07?E(5):r<0.8?E(4):WILD_PETS.filter(p=>p[5]===3).map(p=>p[0]);
+ const un=pool.filter(x=>!own(x)); return pick(un.length?un:pool); };
+(function(){ const st=document.createElement('style'); st.textContent=`
+.pcstar{display:inline-flex;gap:0;letter-spacing:-2px}.pcstar .st{font-style:normal;font-size:12px;color:#e8590c;text-shadow:0 0 2px #fff}
+.pcard.pc4 .pcstar .st{color:#c92a2a}.pcstar .st.off{color:#adb5bd;text-shadow:none}
+.pcstar .st.rbs{text-shadow:0 0 2px #fff,0 0 4px #fff;animation:rbtw 1.2s ease-in-out infinite;display:inline-block}@keyframes rbtw{50%{transform:scale(1.25) rotate(8deg)}}
+.pcstar .st.plus{transform:scale(1.15)}
+@keyframes rbmove{to{background-position:300% 0}}
+.pcrib.r8{background:linear-gradient(90deg,#0b0b3b,#5f3dc4,#000);border:1px solid #ffd43b}
+.pcard.pc8{border:6px solid transparent;background:radial-gradient(circle at 50% 40%,#fff9db 0%,#e5dbff 45%,#b197fc 100%) padding-box,linear-gradient(var(--a,120deg),#ffd43b,#0b0b3b,#cc5de8,#ffd43b,#1c7ed6,#ffd43b) border-box;background-size:100% 100%,300% 300%;animation:pcholo 3s linear infinite,pc8glow 1.2s infinite alternate}
+.pcard.pc8::before{content:'';position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffd43b 1px,transparent 1.5px);background-size:22px 22px,31px 31px;background-position:0 0,11px 7px;opacity:.7;pointer-events:none;border-radius:8px}
+@keyframes pc8glow{from{box-shadow:0 0 8px #ffd43b,0 0 0 2px #0b0b3b}to{box-shadow:0 0 24px #cc5de8,0 0 0 2px #ffd43b}}
+.pcard.pc8 .pcgem{background:#ffd43b;border-color:#0b0b3b}
+`; document.head.appendChild(st); })();
+(function(){ const st=document.createElement('style'); st.textContent=`
+.pcard .pctop{flex-wrap:wrap;position:relative}.pcard .pcel{position:absolute;left:0;top:0}
+.pcard .pcstar{width:100%;justify-content:center;margin-top:16px;letter-spacing:0}.pcstar .st{font-size:15px}
+.pcrib,.pcsrc{top:40px!important}
 `; document.head.appendChild(st); })();
 
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
