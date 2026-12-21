@@ -413,7 +413,7 @@ function loadMap(id){ const M=MAPS[id]; curTint=M.tint; cancelBuild(); buildQueu
   player.pos.set(p[0],p[1],p[2]); yaw=p[3]||0; player.vel.set(0,0,0);
   let guard=0; while(hits(player.pos.x,player.pos.y,player.pos.z,player.w,player.h)&&guard++<H) player.pos.y+=1;
   if(M.surf==='sky'&&!groundBelow(player.pos.x,player.pos.y,player.pos.z)){ const sp=genInfo.spawn; player.pos.set(sp[0],sp[1],sp[2]); }
-  $('mapname').textContent=M.e+' '+M.n;
+  $('mapname').textContent=M.e+' '+M.n; if(typeof stuckP!=='undefined') stuckP.copy(player.pos);
   genInfo.npc.forEach(n=>spawnNPC(n.id,n.p));
   for(let i=0;i<10;i++) spawnAnimal(6,20); for(let i=0;i<8;i++) spawnAnimal(20,45); for(let i=0;i<3;i++) spawnInsect(); for(let i=0;i<4;i++) spawnFish();
   S.pets.forEach(t=>{ const o=spawnMob(t,player.pos.x+1,player.pos.y+.5,player.pos.z+1,{pet:true}); if(o) o.friended=true; });
@@ -453,6 +453,7 @@ holdBtn($('eatBtn'),()=>eat());
 $('bView').onclick=()=>{ S.set.view=S.set.view>1?1:2; if(playerModel) playerModel.g.visible=S.set.view>1; hand.visible=S.set.view===1; sfx('ui_click'); toast(S.set.view>1?'👁️ 내 모습 보기':'👁️ 도윤이 눈으로 보기',1.2); saveDirty=true; };
 $('bbRot').onclick=()=>{ if(buildMode){ buildMode.rot=(buildMode.rot+1)%4; sfx('ui_select'); } };
 $('bbOk').onclick=()=>buildConfirm(); $('bbNo').onclick=()=>{ cancelBuild(); sfx('ui_close'); };
+$('rescueBtn').onclick=()=>{ const m=mapState(S.map); const sp=m.sp&&!hits(m.sp[0],m.sp[1],m.sp[2],player.w,player.h)?m.sp:genInfo.spawn; player.pos.set(sp[0],sp[1],sp[2]); player.vel.set(0,0,0); stuckP.copy(player.pos); $('rescueBtn').style.display='none'; sfx('portal'); toast('🆘 집으로 돌아왔어요!'); };
 $('undoBtn').onclick=()=>{ undoBuild(); $('undoBtn').style.display='none'; };
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{ audioInit(); sfx('ui_click'); ({map:openMap,bag:()=>openBag(),craft:openCraft,build:openBuild,dex:()=>openDex(),set:openSet})[b.dataset.p](); }));
 $('pclose').onclick=closePanel;
@@ -500,6 +501,7 @@ $('parentBtn').onclick=()=>{ const a=6+Math.floor(Math.random()*4), b=7+Math.flo
   $('pinOk').onclick=()=>{ if(+$('pin').value===ans){ playState().used=Math.max(0,LIMIT-1800); playState().warn=0; $('timeup').style.display='none'; timeEnded=false; if(started){ paused=false; musicSet(musicKey()); } save(); toast('⏰ 30분이 더 생겼어요',3); } else { $('pin').value=''; $('pin').placeholder='다시'; } }; };
 if(playState().used>=LIMIT){ timeEnded=true; $('tuT').textContent='⏰ 오늘 시간은 다 썼어요'; $('tuP').innerHTML='오늘 모험은 끝! 약속을 지키는 도윤이 최고예요 👍<br>내일 또 신나게 모험해요!'; $('tuToday').textContent=todaySummary(); $('timeup').style.display='flex'; }
 /* ================= 메인 루프 ================= */
+const stuckP=new V(); let stuckT=0;
 let last=performance.now(), saveT=0, hungerT=0, regenT=0, spawnT=0, monT=0, insT=0, fishT=0, stepT=0, introSpin=0, hungryWarn=false, fallStart=null;
 function step(dt){
   if(toastT>0){ toastT-=dt; if(toastT<=0) $('toast').classList.remove('show'); }
@@ -514,12 +516,16 @@ function step(dt){
   const liq=liquidAt(player.pos.x,player.pos.y+.4,player.pos.z); const wet=!!liq;
   const SP=(wet?2.6:4.4)*(alive?1:0)*(playerSlow>0?.5:1)*(bowT>=0?.5:1); const fw=-my, st=mx, sy=Math.sin(yaw), cy=Math.cos(yaw);
   player.vel.x=(-sy*fw+cy*st)*SP+player.kb.x; player.vel.z=(-cy*fw-sy*st)*SP+player.kb.z; player.kb.multiplyScalar(Math.max(0,1-dt*8));
-  player.vel.y-=(wet?6:26)*dt; if(wet){ player.vel.y=Math.max(player.vel.y,-2.5); if(jumpHeld) player.vel.y=3.6; }
+  player.vel.y-=(wet?6:26)*dt; const liqFeet=liquidAt(player.pos.x,player.pos.y+.05,player.pos.z);
+  if(wet){ player.vel.y=Math.max(player.vel.y,-2.5); if(jumpHeld) player.vel.y=3.6; }
+  if(liqFeet&&jumpHeld&&!liquidAt(player.pos.x,player.pos.y+1.3,player.pos.z)) player.vel.y=Math.max(player.vel.y,6.5); // 물 밖으로 폴짝
   player.vel.y=Math.max(player.vel.y,-28);
   if(jumpHeld&&player.onGround&&!wet){ player.vel.y=8.2; sfx('jump',{v:.5}); }
   const moving=ml>.2; const wasGround=player.onGround;
   moveBody(player,dt,false);
-  if(player.blocked&&player.onGround&&moving&&!wet) player.vel.y=8.2;
+  if(player.blocked&&moving&&(player.onGround||liqFeet)) player.vel.y=Math.max(player.vel.y,player.onGround?8.2:6.8); // 벽 앞에서 자동 점프 (물속에서도)
+  // 갇혔는지 살펴보기 → 꺼내 줘 버튼
+  if(moving&&alive){ stuckT+=dt; if(stuckT>3){ const mv=Math.hypot(player.pos.x-stuckP.x,player.pos.z-stuckP.z); if(mv<.6) $('rescueBtn').style.display=''; else $('rescueBtn').style.display='none'; stuckT=0; stuckP.copy(player.pos); } } 
   if(!wasGround&&player.onGround){ const v=player.landV||0; if(v<-15&&!wet){ hurtPlayer(Math.round((-v-14)/1.5),null); } if(v<-6) sfx('land',{v:.6}); }
   if(liq&&!player._wet&&player.vel.y<-3) sfx('splash'); player._wet=liq;
   if(liq==='lava'){ lavaT-=dt; player.vel.y=Math.max(player.vel.y,4); if(lavaT<=0){ lavaT=.5; hurtPlayer(2,null); sfx('lava'); toast('🔥 앗 뜨거워! 용암에서 나와요!',1.5); } }

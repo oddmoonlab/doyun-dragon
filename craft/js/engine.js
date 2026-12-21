@@ -276,7 +276,7 @@ const STRUCT={
     // 길
     for(let i=-12;i<=12;i++){ setB(x+i,y-1,z,B.GRAVEL); setB(x,y-1,z+i,B.GRAVEL); }
     // 우물
-    for(let dx=-1;dx<=1;dx++) for(let dz=-1;dz<=1;dz++){ setB(x+dx,y-1,z+dz,(dx||dz)?B.COBBLE:B.WATER); setB(x+dx,y-2,z+dz,(dx||dz)?B.COBBLE:B.WATER); if(dx&&dz){ setB(x+dx,y,z+dz,B.FENCE); setB(x+dx,y+1,z+dz,B.FENCE); } }
+    for(let dx=-1;dx<=1;dx++) for(let dz=-1;dz<=1;dz++){ setB(x+dx,y-1,z+dz,(dx||dz)?B.COBBLE:B.WATER); setB(x+dx,y-2,z+dz,B.COBBLE); if(dx&&dz){ setB(x+dx,y,z+dz,B.FENCE); setB(x+dx,y+1,z+dz,B.FENCE); } }
     for(let dx=-1;dx<=1;dx++) for(let dz=-1;dz<=1;dz++) setB(x+dx,y+2,z+dz,B.DPLANK);
     placeBPGen('house','wood',x-7,y,z-3,2); npcSpot('chief',x-3,y,z-2);
     placeBPGen('house','brick',x+7,y,z-3,2); npcSpot('smith',x+3,y,z-2);
