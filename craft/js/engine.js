@@ -386,7 +386,7 @@ function meshVoxels(getF,x0,x1,y0,y1,z0,z1,tint,shadeFn){ // 공용 메셔 (세�
   return [A,Bt,G];
 }
 function geoFrom(g){ if(!g.p.length) return null; const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3)); geo.setAttribute('color',new THREE.Float32BufferAttribute(g.c,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2)); geo.setIndex(g.i); geo.computeBoundingSphere(); return geo; }
-function caveShade(x,y,z){ if(x<0||z<0||x>=W||z>=D) return 1; const t=colTop[x+z*W]; const dk=Math.min(1,Math.max(0,(t-y)/5)); return 1-.62*dk; }
+function caveShade(x,y,z){ if(x<0||z<0||x>=W||z>=D) return 1; const t=colTop[x+z*W]; const dk=Math.min(1,Math.max(0,(t-y)/5)); return 1-.45*dk; }
 function buildChunk(cx,cz){
   const [A,Bt,G]=meshVoxels(get,cx*CS,cx*CS+CS,0,H,cz*CS,cz*CS+CS,curTint,caveShade);
   const old=chunks[cx+cz*NCX]; if(old){ for(const m of old){ if(m){ scene.remove(m); m.geometry.dispose(); } } }

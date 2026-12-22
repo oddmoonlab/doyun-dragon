@@ -183,14 +183,14 @@ function respawn(){ $('dead').style.display='none'; alive=true; S.hp=maxHP(); S.
 
 /* ================= 시간·빛 ================= */
 const DAY_LEN=600;
-function lightOf(t){ const M=MAPS[S.map]; if(M.noDay) return M.light||.8; if(t<.6) return 1; if(t<.68) return 1-.72*((t-.6)/.08); if(t<.94) return .28; return .28+.72*((t-.94)/.06); }
-function isDay(){ return lightOf(S.time)>.55; }
-const skyDay=new THREE.Color(), skyNight=new THREE.Color(0x0c1230), skyC=new THREE.Color();
+function lightOf(t){ const M=MAPS[S.map]; if(M.noDay) return M.light||.8; if(t<.6) return 1; if(t<.68) return 1-.42*((t-.6)/.08); if(t<.94) return .58; return .58+.42*((t-.94)/.06); }
+function isDay(){ return lightOf(S.time)>.75; }
+const skyDay=new THREE.Color(), skyNight=new THREE.Color(0x2a3c78), skyC=new THREE.Color();
 function applyLight(){ const M=MAPS[S.map]; let L=lightOf(S.time); const under=colTop[Math.floor(player.pos.x)+Math.floor(player.pos.z)*W]>player.pos.y+3;
   matOp.color.setScalar(L); matTr.color.setScalar(L); matGlow.color.setScalar(1); amb.intensity=.25+.5*L; sunL.intensity=.15+.5*L;
-  skyDay.set(M.sky); if(M.noDay) skyC.copy(skyDay); else skyC.copy(skyNight).lerp(skyDay,(L-.28)/.72); if(under&&started) skyC.lerp(new THREE.Color(0x0a0a10),.85);
+  skyDay.set(M.sky); if(M.noDay) skyC.copy(skyDay); else skyC.copy(skyNight).lerp(skyDay,(L-.58)/.42); if(under&&started) skyC.lerp(new THREE.Color(0x0a0a10),.7);
   scene.background=skyC; scene.fog.color.copy(skyC); scene.fog.far=under?40:(M.surf==='sky'?90:72);
-  stars.material.opacity=M.noDay?(M.surf==='sky'?1:0):Math.max(0,1-(L-.28)/.4); stars.position.copy(camera.position);
+  stars.material.opacity=M.noDay?(M.surf==='sky'?1:0):Math.max(0,1-(L-.58)/.25); stars.position.copy(camera.position);
   const t=S.time; const day=t<.64; const f=day?t/.64:(t-.64)/.36; const a=f*Math.PI; const obj=day?sunM:moonM; sunM.visible=day&&!M.noDay; moonM.visible=!day&&!M.noDay||M.surf==='sky';
   obj.position.set(camera.position.x+Math.cos(a)*100,camera.position.y+Math.sin(a)*100,camera.position.z-30); obj.lookAt(camera.position);
   if(M.surf==='sky'){ moonM.position.set(camera.position.x+40,camera.position.y+60,camera.position.z-70); moonM.lookAt(camera.position); } }
@@ -667,7 +667,7 @@ $('startBtn').onclick=()=>{ if(timeEnded) return; audioInit(); setTimeout(()=>sf
   try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}); }catch(e){}
   $('start').style.display='none'; started=true; paused=false; S.played=true; camera.position.set(player.pos.x,player.pos.y+1.55,player.pos.z); applyVolumes(); musicSet(''); musicSet(musicKey());
   if(S.migrated){ S.migrated=false; setTimeout(()=>toast('🎁 예전 모험 기록을 그대로 가져왔어요!',3.5),600); }
-  if(S.first){ S.first=false; setTimeout(()=>toast('👈 왼쪽을 밀면 걸어요 · 오른쪽을 밀면 둘러봐요 👉',4),500); setTimeout(()=>toast('❗ 머리 위에 느낌표가 있는 촌장 할아버지에게 가 보세요!',4),5000); }
+  if(S.first){ S.first=false; setTimeout(()=>toast(S.set.easy?'👈 왼쪽 막대를 밀면 걷고, 옆으로 밀면 돌아요':'👈 왼쪽을 밀면 걸어요 · 오른쪽을 밀면 둘러봐요 👉',4),500); setTimeout(()=>toast('❗ 머리 위에 느낌표가 있는 촌장 할아버지에게 가 보세요!',4),5000); }
   else toast(`${MAPS[S.map].e} ${MAPS[S.map].n}에서 이어서 모험해요!`); saveDirty=true; };
 $('respawnBtn').onclick=respawn;
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) save(); });
