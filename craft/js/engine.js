@@ -84,6 +84,8 @@ const TILE_FNS={
   prism:()=>each((x,y)=>{ const m=(x%8===0)||(y%8===0); P(x,y,m?0x2a7a6a:0x5ab8a8,.9+rr()*.15); }), terra:()=>noiseT(0xb8602a,.15),
   gravel:()=>each((x,y)=>P(x,y,[0x8a8080,0x6a6262,0xa8a0a0][rr()*3|0],.9+rr()*.15)), quartz:()=>noiseT(0xf4f0ea,.06),
   boneTop:()=>each((x,y)=>{ const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5)); P(x,y,0xe8e0c8,d<3?.8:.95+rr()*.08); }), boneSide:()=>each((x,y)=>P(x,y,0xe8e0c8,(x%5===0)?.85:.95+rr()*.08)),
+  pedTop:()=>each((x,y)=>{ const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5)); P(x,y,d>6.5?0xf5c518:(d>5.5?0xd8a810:0xf4f0ea),.92+rr()*.08); }),
+  pedSide:()=>each((x,y)=>{ P(x,y,(y<2||y>13)?0xf5c518:((y===3||y===12)?0xd8a810:0xf4f0ea),.92+rr()*.08); }),
   cloud:()=>noiseT(0xfafcff,.05), crate:()=>each((x,y)=>{ const e=x<2||x>13||y<2||y>13||x===y||x===15-y; P(x,y,e?0x8a5a2a:0xc8985a,.9+rr()*.12); }),
 };
 Object.keys(TILE_FNS).forEach((k,i)=>{ T[k]=i; _ti=i; TILE_FNS[k](); });
@@ -132,7 +134,7 @@ function bpCells(bp,style,rot){ // → [{x,y,z,b}] 상대 좌표 (rot 0~3, 앞�
       case 'G': b=B.GLASS; break; case 'D': b=B.DOOR; break; case 'B': b=B.BED; break; case 'C': b=B.CAMPFIRE; break; case 'T': b=B.LANTERN; break; case 'K': b=B.CHEST; break;
       case 'H': b=B.HAY; break; case 'f': b=B.FENCE; break; case 'w': b=B.WATER; break; case 'l': b=B.LEAVES; break; case 'g': b=B.GRASS; break; case 'P': b=B.FLOWERS; break;
       case 'Q': b=B.QUARTZ; break; case 'X': b=B.GLOWSTONE; break; case 's': b=B.SANDSTONE; break; case 'n': b=B.SNOW; break; case 'M': b=B.MELON; break; case 'U': b=B.PUMPKIN; break;
-      case 'r': b=B.WOOL_R; break; case 'o': b=B.WOOL_O; break; case 'y': b=B.WOOL_Y; break; case 'c': b=B.WOOL_C; break; case 'b': b=B.WOOL_B; break; case 'v': b=B.WOOL_V; break; case 'k': b=B.WOOL_K; break;
+      case 'r': b=B.WOOL_R; break; case 'o': b=B.WOOL_O; break; case 'y': b=B.WOOL_Y; break; case 'c': b=B.WOOL_C; break; case 'b': b=B.WOOL_B; break; case 'v': b=B.WOOL_V; break; case 'k': b=B.WOOL_K; break; case 'E': b=B.PEDESTAL; break;
       default: return; }
     // 회전: 기준은 가운데
     const cx=x-(w-1)/2, cz=z; let rx,rz;

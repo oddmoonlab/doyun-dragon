@@ -127,6 +127,7 @@ function breakBlock(h){ const d=BD[h.b]; if(d.hard){ if(h.b===B.CHEST) openChest
   if(h.b===B.SLEAVES&&Math.random()<.15) spawnDrop('berry',h.x+.5,h.y+.5,h.z+.5);
   if(h.b===B.PLEAVES&&Math.random()<.12) spawnDrop('coconut',h.x+.5,h.y+.5,h.z+.5);
   if(h.b===B.CLEAVES&&Math.random()<.08) spawnDrop('honey',h.x+.5,h.y+.5,h.z+.5);
+  if(h.b===B.PEDESTAL){ const k=I(h.x,h.y,h.z); removeDisplay(k); const z=mapState(S.map).zoo; if(z) delete z[k]; }
   setBlock(h.x,h.y,h.z,0); updateTarget(); }
 function doUse(){ if(paused||!alive) return; if(buildMode){ buildConfirm(); return; }
   if(target.npc){ talkTo(target.npc); return; }
@@ -139,6 +140,7 @@ function doUse(){ if(paused||!alive) return; if(buildMode){ buildConfirm(); retu
   if(h.b===B.CHEST){ openChest(h); return; }
   if(h.b===B.ALTAR){ askBoss(); return; }
   if(h.b===B.DOOR){ return; }
+  if(h.b===B.PEDESTAL){ openZooPick(I(h.x,h.y,h.z)); return; }
   const hs=held(); if(!hs||hs.t!=='b'){ if(hs&&hs.t==='i'&&ITEMS[hs.id].t==='food'){ eat(hs.id); } return; }
   const x=h.x+h.nx,y=h.y+h.ny,z=h.z+h.nz; const cur=get(x,y,z);
   if(cur&&cur!==B.WATER&&cur!==B.LAVA) return; if(x<0||z<0||x>=W||z>=D||y<1||y>=H) return;
@@ -406,6 +408,7 @@ function attachHeld3P(){ if(!playerModel) return; const arm=playerModel.arms[0];
 function fpQuat(){ const q=new THREE.Quaternion(); q.setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ')); return q; }
 
 /* ================= 지도 이동·불러오기 ================= */
+const _sb=setBlock; setBlock=function(x,y,z,b,n){ miniDirty=true; return _sb(x,y,z,b,n); };
 function travel(id){ $('loading').style.display='flex'; storePlayer(); sfx('portal'); setTimeout(()=>{ S.map=id; if(!S.visited.includes(id)) S.visited.push(id); loadMap(id); $('loading').style.display='none'; save(); toast(`${MAPS[id].e} ${MAPS[id].n}에 도착!`,3); questCheck(); },60); }
 function loadMap(id){ const M=MAPS[id]; curTint=M.tint; cancelBuild(); buildQueue=[]; undoStack=[]; gen(id); buildAll();
   while(mobs.length){ dropBar(mobs[0]); removeMob(mobs[0]); } bossMob=null; bossBarHide(); while(drops.length){ scene.remove(drops[0].s); drops.shift(); } while(npcs.length){ scene.remove(npcs[0].g); npcs.shift(); } while(projs.length){ scene.remove(projs[0].m); projs.shift(); }
@@ -417,7 +420,7 @@ function loadMap(id){ const M=MAPS[id]; curTint=M.tint; cancelBuild(); buildQueu
   genInfo.npc.forEach(n=>spawnNPC(n.id,n.p));
   for(let i=0;i<10;i++) spawnAnimal(6,20); for(let i=0;i<8;i++) spawnAnimal(20,45); for(let i=0;i<3;i++) spawnInsect(); for(let i=0;i<4;i++) spawnFish();
   S.pets.forEach(t=>{ const o=spawnMob(t,player.pos.x+1,player.pos.y+.5,player.pos.z+1,{pet:true}); if(o) o.friended=true; });
-  lastClock=''; applyLight(); musicSet(musicKey()); updateQuestHUD(); }
+  loadDisplays(); miniDirty=true; mapDirtyT=0; lastClock=''; applyLight(); musicSet(musicKey()); updateQuestHUD(); }
 
 /* ================= 생물 나오기 ================= */
 function pickW(list){ const tot=list.reduce((a,b)=>a+b[1],0); let r=Math.random()*tot; for(const [k,w] of list){ r-=w; if(r<=0) return k; } return list[0][0]; }
@@ -500,15 +503,82 @@ $('parentBtn').onclick=()=>{ const a=6+Math.floor(Math.random()*4), b=7+Math.flo
   $('tuT').textContent='👨‍👩‍👦 부모님 확인'; $('tuP').innerHTML=`${a} × ${b} + ${c} = ?<br><input id="pin" inputmode="numeric" autocomplete="off"><br><button class="big sm" id="pinOk">30분 더 주기</button>`; $('tuToday').textContent='';
   $('pinOk').onclick=()=>{ if(+$('pin').value===ans){ playState().used=Math.max(0,LIMIT-1800); playState().warn=0; $('timeup').style.display='none'; timeEnded=false; if(started){ paused=false; musicSet(musicKey()); } save(); toast('⏰ 30분이 더 생겼어요',3); } else { $('pin').value=''; $('pin').placeholder='다시'; } }; };
 if(playState().used>=LIMIT){ timeEnded=true; $('tuT').textContent='⏰ 오늘 시간은 다 썼어요'; $('tuP').innerHTML='오늘 모험은 끝! 약속을 지키는 도윤이 최고예요 👍<br>내일 또 신나게 모험해요!'; $('tuToday').textContent=todaySummary(); $('timeup').style.display='flex'; }
+
+/* ================= 동물 전시 (전시대) ================= */
+const displays=[];
+function spawnDisplay(idx,type){ const d=MOBS[type]; if(!d) return; const x=idx%W, z=Math.floor(idx/W)%D, y=Math.floor(idx/(W*D));
+  const m=buildModel(d.m); const s=Math.min(1,2.3/d.h,2.4/(d.w*2+.4)); m.g.scale.multiplyScalar(s);
+  m.g.position.set(x+.5,y+1,z+.5); scene.add(m.g); const tag=textSprite(d.e+' '+d.n,'rgba(0,0,0,.55)','#fff',.55); tag.position.set(x+.5,y+1+Math.min(d.h,2.3)+.45,z+.5); scene.add(tag);
+  displays.push(Object.assign({idx,type,tag,t:Math.random()*6,d},m)); }
+function removeDisplay(idx){ for(let i=displays.length-1;i>=0;i--) if(displays[i].idx===idx){ scene.remove(displays[i].g); scene.remove(displays[i].tag); displays.splice(i,1); } }
+function loadDisplays(){ while(displays.length){ scene.remove(displays[0].g); scene.remove(displays[0].tag); displays.shift(); } const z=mapState(S.map).zoo||{}; for(const k in z){ if(world[+k]===B.PEDESTAL) spawnDisplay(+k,z[k]); else delete z[k]; } }
+function updateDisplays(dt){ for(const o of displays){ o.t+=dt; o.g.rotation.y=Math.sin(o.t*.5)*1.2; const sw=Math.sin(o.t*3)*.35;
+    if(o.legs&&o.legs.length===4){ o.legs[0].rotation.x=sw; o.legs[3].rotation.x=sw; o.legs[1].rotation.x=-sw; o.legs[2].rotation.x=-sw; } else if(o.legs&&o.legs.length===2){ o.legs[0].rotation.x=sw; o.legs[1].rotation.x=-sw; }
+    if(o.wings&&o.wings.length){ const f=Math.sin(o.t*(o.bug?30:6))*.5; o.wings[0].rotation.z=f; o.wings[1].rotation.z=-f; } if(o.tent) o.tent.forEach((t,i)=>t.rotation.x=Math.sin(o.t*3+i)*.3);
+    if(o.d.fly||o.bug||o.ghost) o.g.position.y=Math.floor(o.idx/(W*D))+1.3+Math.sin(o.t*2)*.15; } }
+function openZooPick(idx){ const caught=DEX_LIST.filter(k=>S.dex[k]&&S.dex[k].n>0); const cur=(mapState(S.map).zoo||{})[idx];
+  let h=`<div class="sub">도감에 있는 친구를 골라 전시대에 올려요. 몬스터도 전시대 위에서는 얌전해요!</div>`;
+  if(!caught.length) h+='<div class="tip">아직 도감에 아무도 없어요. 동물이나 몬스터를 잡으면 여기에 전시할 수 있어요!</div>';
+  h+='<div class="dex">'+caught.map(k=>`<div class="dcard r${MOBS[k].r}${k===cur?' cur':''}" data-z="${k}"><img data-th="${k}"><div class="nm">${MOBS[k].n}</div></div>`).join('')+'</div>';
+  if(cur) h+='<button class="big gray sm" id="zooClear">전시대 비우기</button>';
+  openPanel('🦁 전시대에 누구를 올릴까?',h,1);
+  const imgs=[...$('pbody').querySelectorAll('img[data-th]')]; let i=0; (function st(){ const end=Math.min(imgs.length,i+6); for(;i<end;i++) imgs[i].src=thumb(imgs[i].dataset.th,false); if(i<imgs.length&&$('panel').style.display!=='none') setTimeout(st,16); })();
+  $('pbody').querySelectorAll('[data-z]').forEach(c=>c.onclick=()=>{ const m=mapState(S.map); m.zoo=m.zoo||{}; removeDisplay(idx); m.zoo[idx]=c.dataset.z; spawnDisplay(idx,c.dataset.z); saveDirty=true; closePanel(); sfx('pet'); const x=idx%W,z=Math.floor(idx/W)%D,y=Math.floor(idx/(W*D)); burst(x+.5,y+1.5,z+.5,0xffe14a,16,3); toast(`🦁 ${MOBS[c.dataset.z].e} ${MOBS[c.dataset.z].n}을(를) 전시했어요!`); });
+  if($('zooClear')) $('zooClear').onclick=()=>{ removeDisplay(idx); delete mapState(S.map).zoo[idx]; saveDirty=true; closePanel(); }; }
+function nearPedestal(){ const px=Math.floor(player.pos.x),py=Math.floor(player.pos.y),pz=Math.floor(player.pos.z); let best=null,bd=9;
+  for(let y=py-2;y<=py+1;y++) for(let z=pz-3;z<=pz+3;z++) for(let x=px-3;x<=px+3;x++){ if(get(x,y,z)===B.PEDESTAL){ const d=(x+.5-player.pos.x)**2+(z+.5-player.pos.z)**2; if(d<bd){ bd=d; best=I(x,y,z); } } } return best; }
+
+/* ================= 바닥의 빛나는 길 안내 화살표 ================= */
+const arrowMat=new THREE.MeshBasicMaterial({color:0x4fd8ff,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide,fog:false});
+const arrowGeo=(()=>{ const s=new THREE.Shape(); s.moveTo(0,.55); s.lineTo(.5,.05); s.lineTo(.22,.05); s.lineTo(.22,-.5); s.lineTo(-.22,-.5); s.lineTo(-.22,.05); s.lineTo(-.5,.05); s.lineTo(0,.55); const g=new THREE.ShapeGeometry(s); g.rotateX(-Math.PI/2); return g; })();
+const arrowGlow=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide,fog:false});
+const arrows=[]; for(let i=0;i<5;i++){ const m=new THREE.Mesh(arrowGeo,arrowMat); m.visible=false; m.renderOrder=4; const gl=new THREE.Mesh(arrowGeo,arrowGlow); gl.scale.setScalar(1.25); gl.position.y=-.01; gl.renderOrder=3; m.add(gl); scene.add(m); arrows.push(m); }
+function groundAt(x,z,y0){ const ix=Math.floor(x),iz=Math.floor(z); for(let y=Math.floor(y0)+2;y>Math.floor(y0)-6;y--){ const b=get(ix,y,iz); if(b&&BD[b].solid&&!get(ix,y+1,iz)) return y+1; if(b===B.WATER&&!get(ix,y+1,iz)) return y+1; } return null; }
+function updateArrows(o){ const t=performance.now()/1000; if(!o||buildMode){ arrows.forEach(a=>a.visible=false); return; }
+  const dx=o.p.x-player.pos.x, dz=o.p.z-player.pos.z, dist=Math.hypot(dx,dz); if(dist<4){ arrows.forEach(a=>a.visible=false); return; }
+  const ux=dx/dist, uz=dz/dist, ang=Math.atan2(ux,uz); const flow=(t*1.6)%1.6;
+  arrows.forEach((a,i)=>{ const r=1.6+i*1.6+flow; if(r>dist-1){ a.visible=false; return; } const x=player.pos.x+ux*r, z=player.pos.z+uz*r; const gy=groundAt(x,z,player.pos.y+1); if(gy==null){ a.visible=false; return; }
+    a.visible=true; a.position.set(x,gy+.06,z); a.rotation.y=ang; const f=1-Math.abs(r-4)/6; a.scale.setScalar(1.35+.15*Math.sin(t*5+i)); });
+  arrowMat.opacity=.7+.2*Math.sin(t*4); arrowGlow.opacity=.35+.25*Math.sin(t*4); }
+
+/* ================= 미니맵·전체 지도 ================= */
+const miniC=$('miniC'), mctx=miniC.getContext('2d'), bigC=$('bigC'), bctx=bigC.getContext('2d');
+const mapImg=document.createElement('canvas'); mapImg.width=W; mapImg.height=D; const mi=mapImg.getContext('2d'); let mapDirtyT=0;
+function drawMapBase(){ const img=mi.createImageData(W,D); for(let z=0;z<D;z++) for(let x=0;x<W;x++){ let y=H-1,b=0; for(;y>0;y--){ b=world[I(x,y,z)]; if(b) break; } const k=(z*W+x)*4;
+    if(!b){ img.data[k]=20; img.data[k+1]=16; img.data[k+2]=40; img.data[k+3]=255; continue; } let c=BD[b].pc; if(b===B.WATER) c=0x3a78e0; if(b===B.LAVA) c=0xff7a1a; if(LEAFY.includes(b)) c=0x3a8a2a;
+    const f=.7+Math.min(.5,y/60); img.data[k]=Math.min(255,((c>>16)&255)*f); img.data[k+1]=Math.min(255,((c>>8)&255)*f); img.data[k+2]=Math.min(255,(c&255)*f); img.data[k+3]=255; }
+  mi.putImageData(img,0,0); }
+function markers(){ const out=[]; npcs.forEach(n=>out.push({x:n.pos.x,z:n.pos.z,e:n.n.e,c:'#ffe14a'})); if(genInfo.altar) out.push({x:genInfo.altar[0],z:genInfo.altar[2],e:'🔮',c:'#c060ff'});
+  const sp=mapState(S.map).sp; if(sp) out.push({x:sp[0],z:sp[2],e:'🛏️',c:'#ff6a6a'}); mobs.forEach(m=>{ if(m.pet) out.push({x:m.pos.x,z:m.pos.z,e:'💕',c:'#ff9ad8'}); }); if(bossMob) out.push({x:bossMob.pos.x,z:bossMob.pos.z,e:'👑',c:'#ff3030'}); return out; }
+function drawPlayer(ctx,px,py,sz){ const fx=-Math.sin(yaw), fz=-Math.cos(yaw); const a=Math.atan2(fz,fx); ctx.save(); ctx.translate(px,py); ctx.rotate(a+Math.PI/2); ctx.fillStyle='#ffffff'; ctx.strokeStyle='#e0442a'; ctx.lineWidth=sz*.25;
+  ctx.beginPath(); ctx.moveTo(0,-sz); ctx.lineTo(sz*.75,sz*.8); ctx.lineTo(0,sz*.35); ctx.lineTo(-sz*.75,sz*.8); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
+function drawMini(){ const w=miniC.width, R=24, s=w/(R*2); mctx.imageSmoothingEnabled=false; mctx.fillStyle='#141028'; mctx.fillRect(0,0,w,w);
+  mctx.drawImage(mapImg,player.pos.x-R,player.pos.z-R,R*2,R*2,0,0,w,w);
+  const ob=objective(); mctx.font=`${w*.11}px sans-serif`; mctx.textAlign='center'; mctx.textBaseline='middle';
+  markers().forEach(m=>{ const x=(m.x-player.pos.x+R)*s, y=(m.z-player.pos.z+R)*s; if(x<0||y<0||x>w||y>w) return; mctx.fillText(m.e,x,y); });
+  if(ob){ let x=(ob.p.x-player.pos.x+R)*s, y=(ob.p.z-player.pos.z+R)*s; const inside=x>=0&&y>=0&&x<=w&&y<=w; if(!inside){ const a=Math.atan2(y-w/2,x-w/2); x=w/2+Math.cos(a)*w*.44; y=w/2+Math.sin(a)*w*.44; } mctx.fillStyle='#7fe8ff'; mctx.beginPath(); mctx.arc(x,y,w*.045,0,6.3); mctx.fill(); mctx.strokeStyle='#fff'; mctx.lineWidth=2; mctx.stroke(); }
+  drawPlayer(mctx,w/2,w/2,w*.06); }
+function drawBig(){ const w=bigC.width, s=w/W; bctx.imageSmoothingEnabled=false; bctx.drawImage(mapImg,0,0,w,w); bctx.font=`${w*.04}px sans-serif`; bctx.textAlign='center'; bctx.textBaseline='middle';
+  markers().forEach(m=>bctx.fillText(m.e,m.x*s,m.z*s)); const ob=objective(); if(ob){ bctx.fillStyle='#7fe8ff'; bctx.beginPath(); bctx.arc(ob.p.x*s,ob.p.z*s,w*.018,0,6.3); bctx.fill(); bctx.strokeStyle='#fff'; bctx.lineWidth=3; bctx.stroke(); }
+  drawPlayer(bctx,player.pos.x*s,player.pos.z*s,w*.025); }
+let miniT=0;
+function updateMini(dt){ mapDirtyT-=dt; if(mapDirtyT<=0&&miniDirty){ miniDirty=false; drawMapBase(); mapDirtyT=3; } miniT-=dt; if(miniT>0) return; miniT=.12; if(S.set.mini!==false) drawMini(); if($('bigmap').style.display==='flex') drawBig(); }
+let miniDirty=true;
+function setMini(on){ S.set.mini=on; $('mini').style.display=on?'':'none'; $('miniShow').style.display=on?'none':''; saveDirty=true; }
+$('miniX').addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); sfx('ui_close'); setMini(false); });
+$('miniShow').addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); sfx('ui_open'); setMini(true); });
+$('miniC').addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); if(paused) return; sfx('ui_open'); paused=true; resetInput(); $('bigmap').style.display='flex'; $('bigTitle').textContent=MAPS[S.map].e+' '+MAPS[S.map].n+' 전체 지도'; drawBig(); });
+$('bigmap').addEventListener('pointerdown',e=>{ e.preventDefault(); sfx('ui_close'); $('bigmap').style.display='none'; if($('panel').style.display==='none'&&!timeEnded) paused=false; });
 /* ================= 가까이 가면 뜨는 큰 버튼 ================= */
 let nearObj=null, nearKey='';
 function updateNear(){ let best=null,bd=4.2;
   for(const n of npcs){ const d=Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z); if(d<bd&&Math.abs(n.pos.y-player.pos.y)<3){ bd=d; best={k:'npc',o:n}; } }
+  if(!best){ const pi=nearPedestal(); if(pi!=null) best={k:'ped',idx:pi}; }
   if(!best&&genInfo.altar&&!bossMob){ const a=genInfo.altar; if(Math.hypot(a[0]-player.pos.x,a[2]-player.pos.z)<4.5&&Math.abs(a[1]-player.pos.y)<4) best={k:'altar'}; }
   nearObj=buildMode||!alive?null:best; const el=$('talkBtn');
-  const key=nearObj?(nearObj.k==='npc'?nearObj.o.id+(npcState(nearObj.o.id)||''):'altar'):'';
-  if(key!==nearKey){ nearKey=key; if(!nearObj) el.style.display='none'; else { el.style.display=''; if(nearObj.k==='npc'){ const n=nearObj.o.n, st=npcState(nearObj.o.id); el.innerHTML=`${n.e} <b>${st==='done'?'🎁 보상 받기':(st==='new'?'❗ 부탁 듣기':'💬 이야기하기')}</b><small>${n.n}</small>`; el.className=st?'hot':''; } else { el.innerHTML='🔮 <b>보스 부르기</b><small>보스 제단</small>'; el.className='boss'; } } } }
-$('talkBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); if(!nearObj||paused) return; if(nearObj.k==='npc'){ const o=nearObj.o; o.yaw=Math.atan2(player.pos.x-o.pos.x,player.pos.z-o.pos.z); talkTo(o); } else askBoss(); });
+  const key=nearObj?(nearObj.k==='npc'?nearObj.o.id+(npcState(nearObj.o.id)||''):nearObj.k+(nearObj.idx||'')):'';
+  if(key!==nearKey){ nearKey=key; if(!nearObj) el.style.display='none'; else { el.style.display=''; if(nearObj.k==='npc'){ const n=nearObj.o.n, st=npcState(nearObj.o.id); el.innerHTML=`${n.e} <b>${st==='done'?'🎁 보상 받기':(st==='new'?'❗ 부탁 듣기':'💬 이야기하기')}</b><small>${n.n}</small>`; el.className=st?'hot':''; } else if(nearObj.k==='ped'){ const cur=(mapState(S.map).zoo||{})[nearObj.idx]; el.innerHTML=`🦁 <b>${cur?'전시 바꾸기':'전시하기'}</b><small>${cur?MOBS[cur].n:'빈 전시대'}</small>`; el.className='zoo'; } else { el.innerHTML='🔮 <b>보스 부르기</b><small>보스 제단</small>'; el.className='boss'; } } } }
+$('talkBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); if(!nearObj||paused) return; if(nearObj.k==='npc'){ const o=nearObj.o; o.yaw=Math.atan2(player.pos.x-o.pos.x,player.pos.z-o.pos.z); talkTo(o); } else if(nearObj.k==='ped') openZooPick(nearObj.idx); else askBoss(); });
 
 /* ================= 메인 루프 ================= */
 const stuckP=new V(); let stuckT=0;
@@ -569,7 +639,7 @@ function step(dt){
     if(S.set.zom&&alive&&!bossMob&&nMon<(isDay()&&!M.always?3:7)){ if(under) spawnMonster(true); else if(!isDay()||M.always||(M.dayMon&&Math.random()<.5)) spawnMonster(false); } }
   updateProjs(dt); updateDrops(dt); updateOrbs(dt); updateParts(dt); updateFloats(dt); updateBuildQueue(dt); flushChunks();
   if(undoT>0){ undoT-=dt; $('undoBtn').style.display=undoT>0&&undoStack.length?'':'none'; }
-  updateNear();
+  updateNear(); updateArrows(objective()); updateDisplays(dt); updateMini(dt);
   updateCompass(); updateQuestHUD(); $('blind').style.opacity=blindT>0?Math.min(.85,blindT):0;
   saveT+=dt; if(saveT>6){ saveT=0; if(saveDirty) save(); }
 }
@@ -591,5 +661,5 @@ addEventListener('pagehide',save);
 if(Object.keys(S.maps).length||S.migrated) $('startBtn').textContent='이어서 모험하기!';
 if(!mapOpen(S.map)) S.map='meadow';
 S.hp=Math.max(1,Math.min(S.hp,maxHP()));
-loadMap(S.map); renderHot(); updateStats(); updateEat(); buildPlayerModel(); updateHeld(); applyLight();
+loadMap(S.map); setMini(S.set.mini!==false); renderHot(); updateStats(); updateEat(); buildPlayerModel(); updateHeld(); applyLight();
 requestAnimationFrame(loop);

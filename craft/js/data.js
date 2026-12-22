@@ -89,10 +89,11 @@ const BLOCK_DEFS = [
   ['WOOL_V','보라 양털','woolV',0,0,{mat:'soft'}],
   ['WOOL_C','하늘색 양털','woolC',0,0,{mat:'soft'}],
   ['TNTISH','장식 상자','crate',0,0,{mat:'wood'}],
+  ['PEDESTAL','전시대','pedTop','pedSide','pedSide',{mat:'stone'}],
 ];
 
 /* 가방의 블록 목록(무제한으로 쓰는 건축 블록) */
-const BUILD_KEYS = ['PLANK','DPLANK','LOG','BIRCH','CHERRY','COBBLE','STONE','BRICK','QUARTZ','SANDSTONE','TERRA','MOSSY','PRISM','PURPUR','NBRICK','GLASS','DOOR','BED','CAMPFIRE','LANTERN','PUMPKIN','BOOKS','FENCE','HAY','TNTISH','WOOL_W','WOOL_R','WOOL_O','WOOL_Y','WOOL_G','WOOL_C','WOOL_B','WOOL_V','WOOL_P','WOOL_K','GRASS','FLOWERS','DIRT','SAND','GRAVEL','SNOW','ICE','CLOUD','LEAVES','CLEAVES','MELON','CACTUS','CORAL_P','CORAL_B','CORAL_Y','GLOWSTONE','GOLD','DIAMOND','OBSIDIAN','BONEB'];
+const BUILD_KEYS = ['PEDESTAL','PLANK','DPLANK','LOG','BIRCH','CHERRY','COBBLE','STONE','BRICK','QUARTZ','SANDSTONE','TERRA','MOSSY','PRISM','PURPUR','NBRICK','GLASS','DOOR','BED','CAMPFIRE','LANTERN','PUMPKIN','BOOKS','FENCE','HAY','TNTISH','WOOL_W','WOOL_R','WOOL_O','WOOL_Y','WOOL_G','WOOL_C','WOOL_B','WOOL_V','WOOL_P','WOOL_K','GRASS','FLOWERS','DIRT','SAND','GRAVEL','SNOW','ICE','CLOUD','LEAVES','CLEAVES','MELON','CACTUS','CORAL_P','CORAL_B','CORAL_Y','GLOWSTONE','GOLD','DIAMOND','OBSIDIAN','BONEB'];
 
 /* ---------- 아이템 ----------
    t: weapon(무기) tool(곡괭이) bow staff net mat(재료) food armor ammo special
@@ -600,6 +601,13 @@ const BLUEPRINTS = [
   {id:'tent',n:'캠핑 텐트',e:'⛺',sz:[5,6],f:p=>{ for(let z=0;z<6;z++){ for(let y=0;y<3;y++){ p(2-y,y,z,'o'); p(2+y,y,z,'o'); } p(2,2,z,'o'); } for(let y=0;y<2;y++) p(2,y,0,' '); p(1,0,0,' '); p(3,0,0,' '); p(2,0,4,'B'); p(2,0,-2,'C'); }},
   {id:'garden',n:'꽃 정원',e:'🌷',sz:[9,9],f:p=>{ for(let x=0;x<9;x++) for(let z=0;z<9;z++){ const e=x===0||x===8||z===0||z===8; p(x,-1,z,e?'Q':((x+z)%3?'P':'g')); if(e&&(x+z)%2===0) p(x,0,z,'f'); }
       _box(p,3,-1,3,5,-1,5,'w'); p(4,-1,4,'Q'); p(4,0,4,'X'); _box(p,1,0,1,1,3,1,'L'); _box(p,0,3,0,2,4,2,'l'); p(4,0,0,' '); }},
+  {id:'zoo',n:'동물 전시 우리',e:'🦁',sz:[9,9],f:p=>{ for(let x=0;x<9;x++) for(let z=0;z<9;z++){ p(x,-1,z,'g'); const e=x===0||x===8||z===0||z===8; for(let y=0;y<3;y++) p(x,y,z,e?'G':' '); p(x,3,z,' '); }
+      [[0,0],[8,0],[0,8],[8,8]].forEach(([x,z])=>{ for(let y=0;y<3;y++) p(x,y,z,'L'); p(x,3,z,'T'); }); p(4,0,0,'D'); p(4,1,0,'D'); p(3,-1,1,'P'); p(5,-1,1,'P');
+      [[2,3],[6,3],[2,6],[6,6]].forEach(([x,z])=>{ p(x,0,z,'E'); p(x,-1,z,'Q'); }); p(4,-1,4,'w'); }},
+  {id:'zoobig',n:'큰 동물원',e:'🦒',sz:[15,11],f:p=>{ for(let x=0;x<15;x++) for(let z=0;z<11;z++){ p(x,-1,z,(x+z)%4?'g':'P'); const e=x===0||x===14||z===0||z===10; p(x,0,z,e?'f':' '); for(let y=1;y<6;y++) p(x,y,z,' '); }
+      p(7,0,0,' '); p(6,0,0,'L'); p(8,0,0,'L'); p(6,1,0,'T'); p(8,1,0,'T');
+      [[3,3],[7,3],[11,3],[3,7],[7,7],[11,7]].forEach(([x,z])=>{ p(x,-1,z,'Q'); p(x,0,z,'E'); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>p(x+a,-1,z+b,'Q')); }); }},
+  {id:'showcase',n:'유리 진열장',e:'🏆',sz:[3,3],f:p=>{ _box(p,0,-1,0,2,-1,2,'Q'); for(let x=0;x<3;x++) for(let z=0;z<3;z++){ const e=x!==1||z!==1; for(let y=0;y<3;y++) p(x,y,z,e?'G':' '); p(x,3,z,'G'); } p(1,0,1,'E'); p(1,0,0,' '); p(1,1,0,' '); }},
   {id:'base',n:'비밀 지하 기지',e:'🕳️',sz:[7,9],f:p=>{ for(let i=0;i<6;i++){ for(let x=2;x<5;x++){ p(x,-1-i,i,'F'); _box(p,x,-i,i,x,2-i,i,' '); } }
       _walls(p,0,-8,5,6,-5,11,'W'); _box(p,1,-8,6,5,-8,10,'F'); _box(p,1,-7,6,5,-5,10,' '); _box(p,2,-7,5,4,-6,5,' '); p(1,-7,10,'B'); p(5,-7,10,'K'); p(5,-7,6,'K'); p(3,-5,8,'T'); p(1,-7,7,'C'); }},
 ];

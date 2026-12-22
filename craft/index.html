@@ -52,8 +52,16 @@ button{font-family:inherit;color:#fff;border:none;cursor:pointer}
 .tb{width:9.6vmin;height:9.6vmin;border-radius:2.2vmin;background:#000a;border:.5vmin solid #fff5;font-size:4.2vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .tb small{font-size:2vmin;font-weight:800;margin-top:.5vmin}
 .tb:active{transform:scale(.92)}
-#bView{position:absolute;right:1.6vmin;top:12.6vmin}
-@media (max-aspect-ratio:3/2){ #topr{max-width:33vmin} #bView{top:23.4vmin} }
+#mini{position:absolute;right:1.6vmin;top:12.6vmin;width:24vmin;height:24vmin;border-radius:2.4vmin;overflow:hidden;border:.6vmin solid #fffa;box-shadow:0 .8vmin 0 #0006;pointer-events:auto;background:#141028}
+#miniC{width:100%;height:100%;display:block;image-rendering:pixelated}
+#miniX{position:absolute;right:.6vmin;top:.6vmin;width:5vmin;height:5vmin;border-radius:50%;background:#000a;font-size:2.6vmin;font-weight:900}
+#miniLbl{position:absolute;left:0;right:0;bottom:0;background:#0008;font-size:1.8vmin;font-weight:800;text-align:center;padding:.3vmin 0;pointer-events:none}
+#miniShow{position:absolute;right:1.6vmin;top:12.6vmin}
+#bView{position:absolute;right:27vmin;top:12.6vmin}
+#bigmap{background:#000d;display:none;z-index:11;gap:1.4vmin}
+#bigTitle{font-size:4vmin;font-weight:900} #bigC{width:min(80vh,92vw);height:min(80vh,92vw);border-radius:2vmin;border:.6vmin solid #fffa;image-rendering:pixelated} .bigleg{font-size:2.4vmin;font-weight:700;opacity:.9;padding:0 2vmin}
+#talkBtn.zoo{background:#2aa86aee}
+@media (max-aspect-ratio:3/2){ #topr{max-width:33vmin} #mini,#miniShow{top:23.4vmin} #bView{top:23.4vmin} }
 #eatBtn{position:absolute;left:2vmin;bottom:30vmin;width:12vmin;height:12vmin;border-radius:3vmin;background:#c0602acc;border:.6vmin solid #fff6;font-size:5.2vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 #eatBtn small{font-size:2.2vmin;font-weight:800;margin-top:.5vmin}
 #eatBtn b{position:absolute;right:-1vmin;top:-1vmin;background:#e33;border-radius:3vmin;font-size:2.2vmin;padding:.3vmin 1.2vmin}
@@ -178,6 +186,7 @@ button{font-family:inherit;color:#fff;border:none;cursor:pointer}
     <button class="tb" data-p="dex">📖<small>도감</small></button>
     <button class="tb" data-p="set">⚙️<small>설정</small></button>
   </div>
+  <div id="mini"><canvas id="miniC" width="240" height="240"></canvas><button id="miniX">✕</button><div id="miniLbl">누르면 큰 지도</div></div><button class="tb" id="miniShow" style="display:none">🧭<small>지도</small></button>
   <button class="tb" id="bView">👁️<small>시점</small></button>
   <button id="eatBtn">🍖<small>먹기</small><b id="eatN">0</b></button>
   <div id="cross"></div>
@@ -204,6 +213,7 @@ button{font-family:inherit;color:#fff;border:none;cursor:pointer}
 <div id="praise" class="full"><div class="card"><h2>🏆 최고야, 도윤!</h2><p id="prMain"></p><p id="prSub"></p><div class="medals" id="prMedals"></div><p class="today" id="prToday"></p></div><button class="again" id="againBtn"></button></div>
 <div id="dead" class="full"><h2>😵 앗! 쓰러졌어요</h2><button class="big" id="respawnBtn">다시 일어나기</button></div>
 <div id="loading" class="full">🗺️ 세계를 만드는 중…</div>
+<div id="bigmap" class="full"><div id="bigTitle"></div><canvas id="bigC" width="768" height="768"></canvas><div class="bigleg">⬆️ 도윤이 · 🔵 갈 곳 · 🔮 보스 제단 · 🛏️ 우리 집 · 💕 친구 · 사람 얼굴은 마을 사람 — 아무 데나 누르면 닫혀요</div></div>
 <div id="panel" class="full"><div id="pbox"><div id="phead"><span id="ptitle"></span><button id="pclose">✕</button></div><div id="pbody"></div></div></div>
 <script src="js/sfx.js"></script>
 <script src="js/data.js"></script>
