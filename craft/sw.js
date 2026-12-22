@@ -1,5 +1,5 @@
 // 도윤 크래프트: 인터넷 되면 새 버전 받기, 안 되면 저장해 둔 버전으로 열기
-const C = 'doyun-craft-v1';
+const C = 'doyun-craft-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './js/sfx.js', './js/data.js', './js/engine.js', './js/creatures.js', './js/game.js',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];

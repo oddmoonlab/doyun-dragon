@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const SAVE_KEY='doyun-craft-v2', OLD_KEY='doyun-blockcraft-v1';
 let S, saveDirty=false;
 function defaultSave(){ return {v:2,map:'meadow',maps:{},hp:20,food:10,inv:{wsword:1,wpick:1,net:1,bread:3},hot:['i:wsword','i:wpick','i:net','b:PLANK','b:COBBLE','b:GLASS','b:DOOR','b:BED','b:CAMPFIRE'],sel:0,time:.06,
-  dex:{},set:{zom:true,sound:true,music:true,sens:1,view:1},xp:0,lvl:1,quests:{},stats:{kill:{},kind:{},boss:{},craft:{},build:0,tame:0},bosses:[],pets:[],outfit:'basic',outfits:['basic'],armor:null,visited:['meadow'],dexRw:0,style:'wood',first:true}; }
+  dex:{},set:{zom:true,sound:true,music:true,sens:1,view:1,easy:true},xp:0,lvl:1,quests:{},stats:{kill:{},kind:{},boss:{},craft:{},build:0,tame:0},bosses:[],pets:[],outfit:'basic',outfits:['basic'],armor:null,visited:['meadow'],dexRw:0,style:'wood',first:true}; }
 function loadSave(){ const d=defaultSave();
   let oldS=null; try{ oldS=JSON.parse(localStorage.getItem(OLD_KEY)); }catch(e){}
   try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s&&s.v===2&&(s.played||!oldS||oldS.v!==1)){ const o=Object.assign(d,s); o.set=Object.assign(defaultSave().set,s.set||{}); o.stats=Object.assign(defaultSave().stats,s.stats||{}); return o; } }catch(e){}
@@ -24,7 +24,7 @@ function migrate(old,d){ // 예전 「블록 대모험」 기록을 그대로 �
   d.first=false; d.migrated=true; return d; }
 function save(){ try{ storePlayer(); localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){} saveDirty=false; }
 function mapState(id){ const m=S.maps[id]||(S.maps[id]={e:{}}); if(!m.ch) m.ch={}; return m; }
-S=loadSave();
+S=loadSave(); if(S.set.easy===undefined) S.set.easy=true;
 function inv(k){ return S.inv[k]||0; }
 function addItem(k,n){ S.inv[k]=inv(k)+n; if(S.inv[k]<=0) delete S.inv[k]; saveDirty=true; }
 function stat(kind,k){ const st=S.stats; if(kind==='kill') st.kill[k]=(st.kill[k]||0)+1; else if(kind==='kind') st.kind[k]=(st.kind[k]||0)+1; else if(kind==='boss') st.boss[k]=(st.boss[k]||0)+1; else if(kind==='craft') st.craft[k]=(st.craft[k]||0)+1; else if(kind==='build') st.build++; else if(kind==='tame') st.tame++; questCheck(); }
@@ -103,10 +103,15 @@ function updateTarget(){ _o.set(player.pos.x,player.pos.y+1.55,player.pos.z); _d
 function heldTame(){ const it=held(); return it&&it.t==='i'&&(it.id==='bone'||it.id==='fish'); }
 let bowT=-1, swingT=0;
 function attackDown(){ if(paused||!alive||buildMode) return; const it=heldItem();
+  if(S.set.easy&&it&&(it.t==='bow'||it.t==='staff')) autoAim();
   if(it&&it.t==='bow'){ if(inv('arrow')<=0){ toast('🏹 화살이 없어요! 제작에서 만들 수 있어요'); sfx('ui_error'); return; } bowT=0; sfx('bow_draw'); return; }
   doHit(); }
 function attackUp(){ if(bowT>=0){ const p=Math.min(1,.35+bowT/.8); bowT=-1; if(inv('arrow')<=0) return; addItem('arrow',-1); const it=ITEMS.bow; fireProj('arrow',new V(player.pos.x,player.pos.y+1.45,player.pos.z),_d.clone(),Math.round(it.dmg*p),'player',p); swingT=.25; renderHot(); } }
-function doHit(){ if(paused||!alive) return; const it=heldItem(); const cd=it&&it.cd?it.cd:.32; if(atkCd>0) return;
+function autoAim(){ if(target.m||target.npc) return; let best=null,bs=-1; const fx=-Math.sin(yaw), fz=-Math.cos(yaw); const R=reach()+1.5;
+  for(const m of mobs){ if(m.pet||m.d.ai==='friend') continue; const dx=m.pos.x-player.pos.x, dz=m.pos.z-player.pos.z, d=Math.hypot(dx,dz); if(d>R||d<.1) continue; if(Math.abs(m.pos.y-player.pos.y)>2.5) continue;
+    const dot=(dx*fx+dz*fz)/d; const score=dot*2-d/R+(m.d.k==='monster'||m.d.k==='boss'?1:0); if(dot>-.2&&score>bs){ bs=score; best=m; } }
+  if(best){ const dx=best.pos.x-player.pos.x, dz=best.pos.z-player.pos.z, dy=(best.pos.y+best.h*.5)-(player.pos.y+1.55); yaw=Math.atan2(-dx,-dz); pitch=Math.max(-1.2,Math.min(1.2,Math.atan2(dy,Math.hypot(dx,dz)))); camera.rotation.set(pitch,yaw,0); updateTarget(); } }
+function doHit(){ if(paused||!alive) return; const it=heldItem(); const cd=it&&it.cd?it.cd:.32; if(atkCd>0) return; if(S.set.easy) autoAim();
   if(it&&it.t==='staff'){ atkCd=cd; swingT=.3; fireProj(it.proj,new V(player.pos.x,player.pos.y+1.45,player.pos.z).addScaledVector(_d,.6),_d.clone(),it.dmg,'player'); return; }
   if(target.npc){ talkTo(target.npc); return; }
   if(target.m){ atkCd=cd; swingT=.3; const m=target.m; let dmg=it?(it.dmg||3):3; let crit=false;
@@ -305,12 +310,14 @@ function openSet(){ const s=S.set; const sensN=s.sens<.8?'느리게':s.sens>1.2?
   const h=`<div class="row"><span>🧟 몬스터 나오기</span><button class="tog${s.zom?'':' off'}" id="sZom">${s.zom?'켜짐':'꺼짐'}</button></div>
   <div class="row"><span>🔊 효과음</span><button class="tog${s.sound?'':' off'}" id="sSnd">${s.sound?'켜짐':'꺼짐'}</button></div>
   <div class="row"><span>🎵 배경 음악</span><button class="tog${s.music?'':' off'}" id="sMus">${s.music?'켜짐':'꺼짐'}</button></div>
+  <div class="row"><span>🕹️ 쉬운 조작 (한 손으로 걷고 돌기 · 자동 조준)</span><button class="tog${s.easy?'':' off'}" id="sEasy">${s.easy?'켜짐':'꺼짐'}</button></div>
   <div class="row"><span>👀 둘러보기 속도</span><button class="tog" id="sSens">${sensN}</button></div>
   <div class="row"><span>🏃 시작 지점으로 돌아가기</span><button class="tog" id="sHome">이동</button></div>
   <div class="row"><span>🧹 이 지도 처음 모습으로</span><button class="tog off" id="sReset">다시 만들기</button></div>
   <div class="tip">진행 기록은 이 기기에 자동으로 저장돼요. 레벨 ${S.lvl} · 보스 ${S.bosses.length}/12 · 도감 ${dexCount()}/${DEX_LIST.length}</div>`;
   openPanel('⚙️ 설정',h);
   $('sZom').onclick=()=>{ s.zom=!s.zom; if(!s.zom) for(let i=mobs.length-1;i>=0;i--) if(mobs[i].d.k==='monster'){ dropBar(mobs[i]); removeMob(mobs[i]); } saveDirty=true; openSet(); };
+  $('sEasy').onclick=()=>{ s.easy=!s.easy; saveDirty=true; openSet(); updateJoyHint(); };
   $('sSnd').onclick=()=>{ s.sound=!s.sound; applyVolumes(); saveDirty=true; openSet(); };
   $('sMus').onclick=()=>{ s.music=!s.music; applyVolumes(); saveDirty=true; openSet(); };
   $('sSens').onclick=()=>{ s.sens=s.sens<.8?1:s.sens>1.2?.6:1.5; saveDirty=true; openSet(); };
@@ -581,6 +588,8 @@ function updateNear(){ let best=null,bd=4.2;
   if(key!==nearKey){ nearKey=key; if(!nearObj) el.style.display='none'; else { el.style.display=''; if(nearObj.k==='npc'){ const n=nearObj.o.n, st=npcState(nearObj.o.id); el.innerHTML=`${n.e} <b>${st==='done'?'🎁 보상 받기':(st==='new'?'❗ 부탁 듣기':'💬 이야기하기')}</b><small>${n.n}</small>`; el.className=st?'hot':''; } else if(nearObj.k==='ped'){ const cur=(mapState(S.map).zoo||{})[nearObj.idx]; el.innerHTML=`🦁 <b>${cur?'전시 바꾸기':'전시하기'}</b><small>${cur?MOBS[cur].n:'빈 전시대'}</small>`; el.className='zoo'; } else { el.innerHTML='🔮 <b>보스 부르기</b><small>보스 제단</small>'; el.className='boss'; } } } }
 $('talkBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); if(!nearObj||paused) return; if(nearObj.k==='npc'){ const o=nearObj.o; o.yaw=Math.atan2(player.pos.x-o.pos.x,player.pos.z-o.pos.z); talkTo(o); } else if(nearObj.k==='ped') openZooPick(nearObj.idx); else askBoss(); });
 
+function updateJoyHint(){ $('joyHint').innerHTML=S.set.easy?'밀면<br>걷고<br>돌아요':'여기를<br>밀어서<br>걷기'; }
+updateJoyHint();
 /* ================= 메인 루프 ================= */
 const stuckP=new V(); let stuckT=0;
 let last=performance.now(), saveT=0, hungerT=0, regenT=0, spawnT=0, monT=0, insT=0, fishT=0, stepT=0, introSpin=0, hungryWarn=false, fallStart=null;
@@ -593,6 +602,9 @@ function step(dt){
   // 움직임
   let mx=joy.x,my=joy.y; if(keys.KeyW) my=-1; if(keys.KeyS) my=1; if(keys.KeyA) mx=-1; if(keys.KeyD) mx=1;
   if(keys.ArrowLeft) yaw+=dt*2; if(keys.ArrowRight) yaw-=dt*2; if(keys.ArrowUp) pitch=Math.min(1.5,pitch+dt*1.5); if(keys.ArrowDown) pitch=Math.max(-1.5,pitch-dt*1.5);
+  if(S.set.easy&&joy.id!==null){ // 쉬운 조작: 왼쪽 막대를 옆으로 밀면 몸이 돌아요
+    const turn=Math.abs(mx)>.2?mx:0; yaw-=turn*2.3*dt*Math.min(1,Math.abs(mx)*1.3); mx=0; if(my>-.25&&Math.abs(turn)>.5) my=Math.min(my,0)*0; }
+  if(S.set.easy&&look.id===null&&(joy.id!==null||target.m)){ const want=target.m?pitch:-.12; pitch+=(want-pitch)*Math.min(1,dt*2.5); }
   const ml=Math.hypot(mx,my); if(ml>1){ mx/=ml; my/=ml; }
   const liq=liquidAt(player.pos.x,player.pos.y+.4,player.pos.z); const wet=!!liq;
   const SP=(wet?2.6:4.4)*(alive?1:0)*(playerSlow>0?.5:1)*(bowT>=0?.5:1); const fw=-my, st=mx, sy=Math.sin(yaw), cy=Math.cos(yaw);
