@@ -442,7 +442,7 @@ function spawnMonster(cave){ const M=MAPS[S.map]; let list=M.monsters; if(!cave&
   const p=spot(14,30,true); if(p) spawnMob(t,p[0],p[1]+(MOBS[t].fly?2:0),p[2]); }
 
 /* ================= 터치 조작 ================= */
-const joy={id:null,ox:0,oy:0,x:0,y:0}, look={id:null,lx:0,ly:0};
+const joy={id:null,ox:0,oy:0,x:0,y:0}, look={id:null,lx:0,ly:0}; let lookT=0;
 const joyEl=$('joy'),knob=$('knob'),touchEl=$('touch');
 const JR=()=>Math.min(innerWidth,innerHeight)*.11;
 touchEl.addEventListener('pointerdown',e=>{ if(paused) return; e.preventDefault(); audioInit();
@@ -450,7 +450,7 @@ touchEl.addEventListener('pointerdown',e=>{ if(paused) return; e.preventDefault(
   else if(look.id===null){ look.id=e.pointerId; look.lx=e.clientX; look.ly=e.clientY; }
   try{ touchEl.setPointerCapture(e.pointerId); }catch(_){} });
 touchEl.addEventListener('pointermove',e=>{ if(e.pointerId===joy.id){ let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy; const r=JR(),l=Math.hypot(dx,dy); if(l>r){dx*=r/l;dy*=r/l;} joy.x=dx/r; joy.y=dy/r; knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`; }
-  else if(e.pointerId===look.id){ const k=.0055*S.set.sens*(900/Math.max(600,Math.min(innerWidth,innerHeight)*1.2)); yaw-=(e.clientX-look.lx)*k; pitch-=(e.clientY-look.ly)*k; pitch=Math.max(-1.5,Math.min(1.5,pitch)); look.lx=e.clientX; look.ly=e.clientY; } });
+  else if(e.pointerId===look.id){ const k=.0055*S.set.sens*(900/Math.max(600,Math.min(innerWidth,innerHeight)*1.2)); yaw-=(e.clientX-look.lx)*k; pitch-=(e.clientY-look.ly)*k; const pl=S.set.easy?[-.6,.42]:[-1.5,1.5]; pitch=Math.max(pl[0],Math.min(pl[1],pitch)); lookT=performance.now(); look.lx=e.clientX; look.ly=e.clientY; } });
 function endPtr(e){ if(e.pointerId===joy.id){ joy.id=null; joy.x=joy.y=0; joyEl.style.display='none'; } if(e.pointerId===look.id) look.id=null; }
 touchEl.addEventListener('pointerup',endPtr); touchEl.addEventListener('pointercancel',endPtr);
 let jumpHeld=false, breakTimer=null;
@@ -604,7 +604,8 @@ function step(dt){
   if(keys.ArrowLeft) yaw+=dt*2; if(keys.ArrowRight) yaw-=dt*2; if(keys.ArrowUp) pitch=Math.min(1.5,pitch+dt*1.5); if(keys.ArrowDown) pitch=Math.max(-1.5,pitch-dt*1.5);
   if(S.set.easy&&joy.id!==null){ // 쉬운 조작: 왼쪽 막대를 옆으로 밀면 몸이 돌아요
     const turn=Math.abs(mx)>.2?mx:0; yaw-=turn*2.3*dt*Math.min(1,Math.abs(mx)*1.3); mx=0; if(my>-.25&&Math.abs(turn)>.5) my=Math.min(my,0)*0; }
-  if(S.set.easy&&look.id===null&&(joy.id!==null||target.m)){ const want=target.m?pitch:-.12; pitch+=(want-pitch)*Math.min(1,dt*2.5); }
+  if(S.set.easy){ pitch=Math.max(-.6,Math.min(.42,pitch)); // 쉬운 조작: 너무 위·아래를 못 보게
+    const idle=performance.now()-lookT>(joy.id!==null?300:1200); if(look.id===null&&idle&&!target.m&&!buildMode) pitch+=(-.12-pitch)*Math.min(1,dt*(joy.id!==null?3:1.8)); }
   const ml=Math.hypot(mx,my); if(ml>1){ mx/=ml; my/=ml; }
   const liq=liquidAt(player.pos.x,player.pos.y+.4,player.pos.z); const wet=!!liq;
   const SP=(wet?2.6:4.4)*(alive?1:0)*(playerSlow>0?.5:1)*(bowT>=0?.5:1); const fw=-my, st=mx, sy=Math.sin(yaw), cy=Math.cos(yaw);
