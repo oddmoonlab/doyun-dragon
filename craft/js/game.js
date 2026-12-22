@@ -109,10 +109,10 @@ function attackUp(){ if(bowT>=0){ const p=Math.min(1,.35+bowT/.8); bowT=-1; if(i
 function doHit(){ if(paused||!alive) return; const it=heldItem(); const cd=it&&it.cd?it.cd:.32; if(atkCd>0) return;
   if(it&&it.t==='staff'){ atkCd=cd; swingT=.3; fireProj(it.proj,new V(player.pos.x,player.pos.y+1.45,player.pos.z).addScaledVector(_d,.6),_d.clone(),it.dmg,'player'); return; }
   if(target.npc){ talkTo(target.npc); return; }
-  if(target.m){ atkCd=cd; swingT=.3; const m=target.m; let dmg=it?(it.dmg||2):2; let crit=false;
+  if(target.m){ atkCd=cd; swingT=.3; const m=target.m; let dmg=it?(it.dmg||3):3; let crit=false;
     if(it&&it.t==='net'&&(m.d.k==='insect'||m.d.k==='fish')){ dmg=999; sfx('catch'); }
     else { if(!player.onGround&&player.vel.y<-.5){ dmg=Math.round(dmg*1.5); crit=true; sfx('crit',{v:.9}); burst(m.pos.x,m.pos.y+m.h*.7,m.pos.z,0xffe14a,10,3); } else sfx('hit',{v:.9}); }
-    sfx(it&&it.cd>=.7?'swing_heavy':'swing',{v:.6}); damageMob(m,dmg+Math.floor((S.lvl-1)/5),null,{kb:it?it.kb||6:5},crit);
+    sfx(it&&it.cd>=.7?'swing_heavy':'swing',{v:.6}); damageMob(m,dmg+Math.floor((S.lvl-1)/4),null,{kb:it?it.kb||6:5},crit);
     if(it&&it.area) for(const o of mobs) if(o!==m&&!o.pet&&o.pos.distanceTo(m.pos)<3) damageMob(o,Math.round(dmg*.6),null,{kb:10});
     return; }
   const h=target.b; if(!h||h.t>5.5){ atkCd=.25; swingT=.25; sfx('swing',{v:.4}); return; }
@@ -166,7 +166,8 @@ function eat(k){ k=k||bestFood(); if(!k){ toast('🍖 먹을 게 없어요. 동�
   addItem(k,-1); S.food=Math.min(10,S.food+ITEMS[k].f); if(S.food>=10) S.hp=Math.min(maxHP(),S.hp+2); sfx('eat'); if(Math.random()<.25) setTimeout(()=>sfx('burp'),700);
   toast(`냠냠! ${ITEMS[k].e} ${ITEMS[k].n} (+${ITEMS[k].f})`); burst(player.pos.x-Math.sin(yaw)*.6,player.pos.y+1.3,player.pos.z-Math.cos(yaw)*.6,0xd9a066,6,1.5);
   updateStats(); updateEat(); renderHot(); }
-function hurtPlayer(n,src){ if(!alive||n<=0) return; n=Math.max(1,Math.round(n*(1-armorDef()))); S.hp-=n; sfx('hurt'); $('hurt').style.opacity=1; setTimeout(()=>$('hurt').style.opacity=0,180); shake(.15);
+let lowWarnT=0;
+function hurtPlayer(n,src){ if(!alive||n<=0) return; n=Math.max(1,Math.round(n*(1-armorDef()))); S.hp-=n; if(S.hp>0&&S.hp<=6&&performance.now()-lowWarnT>15000){ lowWarnT=performance.now(); setTimeout(()=>toast('❤️ 체력이 얼마 안 남았어요! 🍖 먹고 잠깐 피해요',3),300); } sfx('hurt'); $('hurt').style.opacity=1; setTimeout(()=>$('hurt').style.opacity=0,180); shake(.15);
   if(src&&src.pos){ const dx=player.pos.x-src.pos.x,dz=player.pos.z-src.pos.z,l=Math.hypot(dx,dz)||1; player.kb.set(dx/l*8,0,dz/l*8); player.vel.y=Math.max(player.vel.y,5); }
   if(S.hp<=0){ S.hp=0; die(); } updateStats(); saveDirty=true; }
 function die(){ alive=false; sfx('death'); $('dead').style.display='flex'; }
@@ -636,7 +637,7 @@ function step(dt){
   insT+=dt; if(insT>7){ insT=0; if(mobs.filter(o=>o.d.k==='insect').length<5) spawnInsect(); }
   fishT+=dt; if(fishT>6){ fishT=0; if(mobs.filter(o=>o.d.k==='fish').length<8) spawnFish(); }
   monT+=dt; if(monT>4){ monT=0; const under=colTop[Math.floor(player.pos.x)+Math.floor(player.pos.z)*W]>player.pos.y+4; const nMon=mobs.filter(o=>o.d.k==='monster'&&!o.minion).length;
-    if(S.set.zom&&alive&&!bossMob&&nMon<(isDay()&&!M.always?3:7)){ if(under) spawnMonster(true); else if(!isDay()||M.always||(M.dayMon&&Math.random()<.5)) spawnMonster(false); } }
+    if(S.set.zom&&alive&&!bossMob&&nMon<(isDay()&&!M.always?3:5)){ if(under) spawnMonster(true); else if(!isDay()||M.always||(M.dayMon&&Math.random()<.5)) spawnMonster(false); } }
   updateProjs(dt); updateDrops(dt); updateOrbs(dt); updateParts(dt); updateFloats(dt); updateBuildQueue(dt); flushChunks();
   if(undoT>0){ undoT-=dt; $('undoBtn').style.display=undoT>0&&undoStack.length?'':'none'; }
   updateNear(); updateArrows(objective()); updateDisplays(dt); updateMini(dt);

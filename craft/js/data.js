@@ -619,3 +619,111 @@ const HELPERS = [
   {id:'hole',n:'구멍 파기',e:'⛏️',sz:[3,3],f:p=>{ _box(p,0,-6,0,2,-1,2,' '); }},
   {id:'pillar',n:'기둥',e:'🏛️',sz:[1,1],f:p=>{ _box(p,0,0,0,0,5,0,'L'); p(0,6,0,'T'); }},
 ];
+
+/* ---------- 추가 몬스터 (마인크래프트·드래곤퀘스트 느낌을 참고해 새로 만든 친구들) ----------
+   mon(이름, 이모지, 희귀도, 체력, 움직임, 공격력, 빠르기, 너비, 높이, 설명, 모양, 덤) */
+function mon(n,e,r,hp,ai,dmg,sp,w,h,desc,m,x){ return Object.assign({n,e,k:'monster',r,hp,w,h,sp,ai,dmg,snd:'groan',xp:Math.round(hp/3)+3,drop:[],desc,m},x||{}); }
+const HUM=(skin,shirt,pants,o)=>Object.assign({m:'hum',skin,shirt,pants,arms:'fwd'},o||{});
+Object.assign(MOBS,{
+  // 초원 마을
+  babyzombie:mon('꼬마 좀비','🧟',1,10,'melee',2,3.2,.2,1.1,'작지만 아주 빨라요! 도망가지 말고 맞서요.',HUM(0x6fa05a,0x2a8ae0,0x3a3a5a,{sc:.55}),{undead:1,night:1,drop:[['rotten',0,1]]}),
+  bombskel:mon('폭탄 해골','💣',2,16,'ranged',3,2,.3,1.95,'폭탄을 던지는 해골! 펑 하기 전에 피해요.',HUM(0x2a2a2a,0x3a3a3a,0x3a3a3a,{bony:1,arms:'bow'}),{proj:'bomb',undead:1,night:1,snd:'bone',drop:[['powder',1,2],['bone',0,1]]}),
+  bombbox:mon('폭탄 상자','📦',2,14,'bomber',6,2,.4,.8,'평범한 상자인 줄 알았는데… 치이익!',{m:'mimic',c:0xc8985a,c2:0xe02020},{night:1,snd:'fuse',drop:[['powder',1,2]]}),
+  blueslime:mon('파란 젤리','💧',1,12,'slime',2,2,.5,1,'말랑말랑 통통. 큰 젤리는 둘로 나뉘어요.',{m:'sli',c:0x3a8aff},{night:1,snd:'slime',drop:[['slimeball',0,2]]}),
+  nightcrow:mon('밤 까마귀','🐦‍⬛',1,6,'melee',1,3,.2,.5,'밤하늘을 날며 콕콕 쪼아요.',{m:'bird',c:0x1a1a22,wc:0x2a2a3a,s:[.26,.26,.4],lh:.12,lc:0x333333,hs:[.2,.2,.2],beak:0x444444},{fly:1,night:1,snd:'chirp',drop:[['feather',1,2]]}),
+  scarecrow:mon('허수아비 괴물','🎃',2,18,'melee',2,1.6,.3,1.95,'밭을 지키다가 밤이 되면 걸어 다녀요.',HUM(0xd8b840,0x8a5a2a,0x5a7a3a,{arms:'down',ex:[['h',.56,.56,.56,0xe0861c,0,0,0],['h',.12,.1,.02,0x1a1a1a,.12,.06,.29],['h',.12,.1,.02,0x1a1a1a,-.12,.06,.29],['h',.7,.08,.7,0xd8b840,0,.3,0]]}),{night:1,drop:[['carrot',0,2]]}),
+  witch:mon('늪 마녀','🧙‍♀️',2,18,'ranged',2,1.8,.3,2.3,'초록 물약을 던져요. 맞으면 느려져요.',HUM(0xa8c88a,0x5a2a7a,0x3a1a4a,{arms:'down',ex:[['h',.7,.08,.7,0x2a1a3a,0,.28,0],['h',.4,.4,.4,0x2a1a3a,0,.5,0],['h',.2,.3,.2,0x2a1a3a,0,.8,0],['h',.08,.16,.1,0x8aa86a,0,-.05,.3]]}),{proj:'potion',night:1,snd:'wail',drop:[['honey',0,1],['powder',0,1]]}),
+  // 사막
+  sandworm:mon('모래 지렁이','🪱',2,22,'melee',2,1.8,.45,.6,'모래 속에서 불쑥! 큰 입을 조심해요.',{m:'snake',c:0xd8b070,c2:0xb88a50,sc:1.8},{snd:'hiss',drop:[['meat',1,1]]}),
+  cactusman:mon('선인장 괴물','🌵',1,18,'melee',2,1.4,.35,1.95,'가시가 뾰족뾰족! 낮에도 나와요.',HUM(0x3f8f3a,0x3f8f3a,0x2f7a2a,{arms:'down',ex:[['b',.6,.06,.06,0xeeeec8,0,.2,.14],['b',.6,.06,.06,0xeeeec8,0,-.1,.14],['h',.2,.2,.2,0xff6aa8,0,.35,0]]}),{drop:[['string',0,1]]}),
+  sandslime:mon('모래 젤리','🟨',1,12,'slime',2,2,.5,1,'모래 색깔이라 숨바꼭질을 잘해요.',{m:'sli',c:0xe0c080},{night:1,snd:'slime',drop:[['slimeball',0,1]]}),
+  jackal:mon('사막 들개','🐕',1,14,'melee',2,3,.3,.85,'무리 지어 다니는 들개예요.',{m:'quad',c:0xc8a060,s:[.34,.36,.7],lh:.34,lw:.12,hs:[.34,.32,.36],eye:0xffc020,ex:[['h',.1,.16,.06,0xc8a060,.12,.22,-.05],['h',.1,.16,.06,0xc8a060,-.12,.22,-.05]]},{snd:'growl',drop:[['bone',0,1],['meat',0,1]]}),
+  scarab:mon('황금 풍뎅이','🪲',2,8,'melee',1,2.4,.2,.3,'반짝반짝 금빛 풍뎅이. 잡으면 금이 나와요!',{m:'bug',t:'beetle',c:0xf5c518,c2:0x8a6a10},{snd:'buzz',drop:[['gold',0,1,.5]]}),
+  sandghost:mon('모래 유령','👻',2,14,'melee',2,2.2,.35,1,'모래바람과 함께 둥둥 나타나요.',{m:'ghost',c:0xe8d090},{fly:1,night:1,snd:'wail',drop:[['star',0,1,.2]]}),
+  // 열대우림
+  mantrap:mon('식인꽃','🌺',2,20,'melee',2,0,.4,1.4,'움직이지는 못하지만 가까이 가면 덥석!',{m:'plant',c:0xe0305a,c2:0x3a9a2a},{snd:'hiss',drop:[['honey',0,1]]}),
+  gorilla:mon('성난 고릴라','🦍',2,30,'melee',3,2.4,.45,2.2,'가슴을 쿵쿵! 힘이 아주 세요.',HUM(0x3a3a3a,0x2a2a2a,0x2a2a2a,{arms:'down',sc:1.15}),{snd:'growl',drop:[['leather',1,2],['coconut',0,1]]}),
+  jungleimp:mon('정글 도깨비','👺',1,12,'melee',2,2.8,.25,1,'나뭇잎 날개로 팔랑팔랑 날아요.',{m:'imp',c:0x4ab83a,c2:0x2a6a1a,wing:0x8ad85a},{fly:1,night:1,snd:'monkey',drop:[['emerald',0,1,.1]]}),
+  dartfrog:mon('독침 개구리','🐸',2,8,'ranged',1,1.4,.2,.35,'알록달록 독개구리. 독침을 퉤!',{m:'quad',c:0x2a8aff,s:[.32,.2,.35],lh:.1,lw:.1,hs:[.34,.14,.2],hy:-.05,dark:1,ex:[['b',.33,.04,.1,0x1a1a1a,0,.11,0],['h',.1,.1,.1,0x2a8aff,.1,.1,0],['h',.1,.1,.1,0x2a8aff,-.1,.1,0]]},{proj:'spit',hop:1,snd:'ribbit',drop:[]}),
+  vampbat:mon('흡혈 박쥐','🦇',1,8,'melee',1,3,.2,.4,'밤에 날아와 콕! 빨간 눈이 무서워요.',{m:'bat',c:0x7a1a2a},{fly:1,night:1,snd:'squeak',drop:[['leather',0,1]]}),
+  treant:mon('걸어다니는 나무','🌳',3,40,'melee',3,1.2,.45,2.6,'오래된 나무가 깨어났어요! 아주 튼튼해요.',{m:'treant',c:0x6e4b2a,c2:0x3a9a2a},{snd:'brk_wood',drop:[['log',3,6],['apple',0,2]]}),
+  // 눈 쌓인 숲
+  icegolem:mon('얼음 골렘','🧊',2,34,'melee',3,1.3,.45,2,'얼음으로 만든 몸이 반짝반짝.',{m:'golem',c:0xa8d8f0,sc:.75},{snd:'brk_glass',drop:[['iron',0,1,.4],['diamond',0,1,.05]]}),
+  frostbat:mon('얼음 박쥐','🦇',1,8,'melee',1,3,.2,.4,'차가운 바람을 타고 날아요.',{m:'bat',c:0x7ac8e8},{fly:1,night:1,snd:'squeak',drop:[]}),
+  icewolf:mon('서리 늑대','🐺',2,18,'melee',2,3,.3,.85,'털에 서리가 맺힌 늑대.',{m:'quad',c:0xd8eef8,s:[.36,.38,.75],lh:.35,lw:.12,hs:[.38,.34,.36],eye:0x40c0ff,ex:[['h',.1,.14,.06,0xd8eef8,.12,.22,-.05],['h',.1,.14,.06,0xd8eef8,-.12,.22,-.05],['b',.12,.12,.4,0xd8eef8,0,.1,-.5]]},{snd:'howl',drop:[['bone',0,1]]}),
+  snowslime:mon('눈 젤리','⚪',1,12,'slime',2,2,.5,1,'눈송이처럼 하얀 젤리.',{m:'sli',c:0xf4f8ff},{night:1,snd:'slime',drop:[['slimeball',0,1]]}),
+  frostimp:mon('얼음 도깨비','👹',2,14,'ranged',2,2.4,.25,1,'눈덩이를 휙휙 던지는 장난꾸러기.',{m:'imp',c:0x8ad8f0,c2:0x2a6a8a,wing:0xd8f4ff},{proj:'snowball',fly:1,night:1,snd:'monkey',drop:[['star',0,1,.15]]}),
+  iceknight:mon('얼음 기사','🛡️',3,34,'melee',3,1.8,.32,2,'얼음 갑옷을 입은 기사. 꽤 강해요!',HUM(0x8ab8d8,0xa8d8f0,0x6a98b8,{ex:[['h',.56,.3,.56,0xd8f0ff,0,.15,0],['h',.06,.3,.06,0x40c0ff,0,.4,0],['b',.56,.3,.3,0xd8f0ff,0,.15,0]]}),{night:1,snd:'bone',drop:[['iron',1,2],['diamond',0,1,.08]]}),
+  // 북극
+  icespider:mon('얼음 거미','🕷️',1,14,'melee',2,2.8,.55,.7,'눈 속을 소리 없이 기어 다녀요.',{m:'spi',c:0xd8eef8,eye:0x40c0ff},{climb:1,night:1,snd:'hiss',drop:[['string',0,2]]}),
+  yetipup:mon('아기 예티','🐻‍❄️',1,16,'melee',2,2.2,.3,1.2,'예티의 아기. 장난이 심해요!',HUM(0x9ac8e8,0xf4f8ff,0xe8f0f8,{arms:'down',sc:.6}),{snd:'growl',drop:[['fish',0,1]]}),
+  blizzard:mon('눈보라 유령','🌨️',2,16,'ranged',2,2.2,.35,1,'차가운 얼음 구슬을 쏴요.',{m:'ghost',c:0xc8e8ff},{proj:'frost',fly:1,night:1,snd:'wail',drop:[['star',0,1,.2]]}),
+  icecrab:mon('얼음 집게','🦀',1,12,'melee',2,1.8,.3,.35,'얼음 집게로 꼭 집어요.',{m:'crab',c:0x7ac8e8},{snd:'squeak',drop:[['shell',0,1]]}),
+  icicle:mon('고드름 괴물','🧊',2,14,'ranged',2,1,.3,1.2,'뾰족한 고드름을 날려요.',{m:'golem',c:0xd8f4ff,sc:.45},{proj:'iceball',night:1,snd:'brk_glass',drop:[]}),
+  frosteye:mon('얼음 눈알','👁️',2,12,'ranged',2,2,.3,.6,'둥둥 떠서 노려봐요. 얼음 구슬 조심!',{m:'eye',c:0x2a8aff,c2:0xa8d8f0},{proj:'frost',fly:1,night:1,snd:'wail',drop:[['pearl',0,1,.3]]}),
+  // 공룡 계곡
+  compy:mon('꼬마 공룡 콤피','🦖',1,8,'melee',1,3.4,.2,.7,'작은 공룡이 떼로 와요! 하나씩 물리쳐요.',{m:'rap',c:0x7ab84a,c2:0xd8e8a0,sc:.45},{snd:'dino',drop:[['dmeat',0,1]]}),
+  pachy:mon('박치기 공룡','🦕',2,26,'melee',3,2.6,.45,1.6,'단단한 머리로 쿵! 돌진해요.',{m:'rap',c:0x9a7a5a,c2:0xd8c8a0,sc:1,crest:0xc8b8a0},{snd:'dino',drop:[['dmeat',1,2],['scale',0,1]]}),
+  spino:mon('스피노사우루스','🦖',3,48,'melee',4,2.4,.7,2.6,'등에 커다란 돛! 물가에 살아요.',{m:'rap',c:0x5a7a8a,c2:0xd8c8a0,sc:1.6,frill:0xc8502a},{snd:'dino',drop:[['dmeat',2,3],['scale',1,2]]}),
+  fossilslime:mon('화석 젤리','🦴',1,12,'slime',2,2,.5,1,'공룡 뼈가 들어 있는 젤리.',{m:'sli',c:0xe8e0c8,inner:0xbfb090},{snd:'slime',drop:[['bone',0,2]]}),
+  mosquito:mon('거대 모기','🦟',1,6,'melee',1,3,.2,.3,'애앵~ 커다란 모기! 잠자리채로 잡아요.',{m:'bug',t:'fly',c:0x3a3a2a,c2:0xd8e8f0},{fly:1,snd:'buzz',drop:[]}),
+  caveman:mon('원시인 좀비','🧟',1,18,'melee',2,2,.3,1.95,'몽둥이를 든 옛날 좀비.',HUM(0xc89a6a,0xd8a040,0x8a5a2a,{ex:[['b',.52,.12,.28,0x3a2a1a,0,.2,0]]}),{undead:1,night:1,drop:[['bone',0,1],['dmeat',0,1]]}),
+  // 바다 섬
+  shark:mon('상어','🦈',2,20,'swim',2,2.4,.5,.6,'바닷속 사냥꾼! 물에 들어가면 조심해요.',{m:'fish',c:0x7a8a98,c2:0x5a6a78,s:[.45,.5,1.6],dolphin:1},{bite:1,k:'monster',snd:'splash',drop:[['fish',1,2]]}),
+  zapjelly:mon('전기 해파리','🪼',2,10,'melee',1,1.2,.3,.9,'찌릿찌릿! 건드리면 따끔해요.',{m:'jelly',c:0xf0e040},{fly:1,snd:'zap',drop:[['slimeball',0,1]]}),
+  giantcrab:mon('거대 꽃게','🦀',2,26,'melee',3,1.6,.6,.7,'바위만 한 꽃게! 집게가 엄청 커요.',{m:'crab',c:0xc82a1a,sc:2},{snd:'brk_stone',drop:[['shell',1,2],['fish',1,1]]}),
+  seaserpent:mon('바다 뱀','🐍',2,20,'melee',2,2.2,.4,.5,'파도 사이로 스르륵.',{m:'snake',c:0x2a6ae8,c2:0x5ad8e8,sc:1.6},{swimOk:1,snd:'hiss',drop:[['pearl',0,1,.3]]}),
+  pirparrot:mon('해적 앵무새','🦜',1,6,'melee',1,3,.16,.6,'"보물은 내 거야!" 하고 쪼아요.',{m:'bird',c:0xc82a2a,wc:0xf0d040,s:[.22,.3,.28],lh:.15,lc:0x555555,hs:[.18,.2,.18],beak:0x333333,ex:[['h',.24,.08,.24,0x1a1a1a,0,.13,0]]},{fly:1,snd:'chirp',drop:[['feather',1,1],['gold',0,1,.2]]}),
+  ghostpirate:mon('유령 해적','👻',2,18,'melee',2,2.2,.35,1,'난파선을 떠도는 초록 유령.',{m:'ghost',c:0x7ae8b8},{fly:1,night:1,snd:'wail',drop:[['gold',0,1,.4],['emerald',0,1,.15]]}),
+  // 버섯 섬
+  sporeling:mon('포자 요정','🍄',1,12,'ranged',2,2,.25,1,'버섯 포자를 퐁퐁 쏴요.',{m:'imp',c:0xe04040,c2:0xf8f0e0,wing:0xf8d8e8},{proj:'spore',fly:1,night:1,snd:'slime',drop:[['mushstew',0,1,.3]]}),
+  shroomknight:mon('버섯 기사','🍄',2,26,'melee',3,1.8,.35,1.4,'갈색 버섯 갓을 투구처럼 썼어요.',{m:'shroom',c:0x9a6a4a,c2:0xe8e0c8},{night:1,snd:'brk_soft',drop:[['mushstew',0,1,.5]]}),
+  purpleslime:mon('보라 젤리','🟪',1,14,'slime',2,2,.5,1,'포도 맛이 날 것 같은 젤리.',{m:'sli',c:0xa04ae0},{night:1,snd:'slime',drop:[['slimeball',0,2]]}),
+  poisonmoth:mon('독나방','🦋',1,6,'melee',1,2.4,.2,.3,'가루를 뿌리며 팔랑팔랑.',{m:'bug',t:'butterfly',c:0x8a3ac0,c2:0x2a1a3a},{fly:1,night:1,snd:'buzz',drop:[]}),
+  fungalzombie:mon('버섯 좀비','🧟',1,20,'melee',2,2,.3,1.95,'머리에 버섯이 자란 좀비.',HUM(0x9a7aa8,0x5a4a6a,0x3a2a4a,{ex:[['h',.7,.2,.7,0xc81a1a,0,.32,0],['h',.1,.04,.1,0xffffff,.15,.43,.1],['h',.1,.04,.1,0xffffff,-.15,.43,-.12]]}),{undead:1,night:1,drop:[['rotten',0,1],['mushstew',0,1,.2]]}),
+  truffle:mon('멧돼지 괴물','🐗',2,22,'melee',2,2.6,.38,.95,'콧김을 뿜으며 돌진해요!',{m:'quad',c:0x5a3a2a,s:[.62,.55,.9],lh:.32,lw:.2,hs:[.5,.48,.45],eye:0xff4020,ex:[['h',.28,.18,.06,0x8a5a4a,0,-.08,.25],['h',.04,.12,.04,0xf8f0e0,.12,-.08,.27],['h',.04,.12,.04,0xf8f0e0,-.12,-.08,.27]]},{snd:'oink',drop:[['pork',1,2],['leather',0,1]]}),
+  // 높은 산과 동굴
+  goblin:mon('고블린','👺',1,14,'melee',2,2.6,.25,1.1,'동굴에 사는 꾀 많은 고블린.',{m:'imp',c:0x6a9a3a,c2:0x4a3a2a},{snd:'monkey',drop:[['coal',0,1],['emerald',0,1,.15]]}),
+  goblinarcher:mon('고블린 궁수','🏹',2,12,'ranged',2,2.2,.25,1.1,'멀리서 작은 화살을 쏴요.',{m:'imp',c:0x7aaa4a,c2:0x8a5a2a},{proj:'arrow',snd:'monkey',drop:[['arrow',1,3]]}),
+  cavebat:mon('동굴 흡혈박쥐','🦇',1,8,'melee',1,3,.2,.4,'깜깜한 동굴 천장에서 휙!',{m:'bat',c:0x4a2a5a},{fly:1,snd:'squeak',drop:[]}),
+  crystalgolem:mon('수정 골렘','💎',3,40,'melee',3,1.3,.5,2.2,'보석으로 된 골렘! 물리치면 다이아가 나올지도?',{m:'golem',c:0xb87ae8,sc:.85},{snd:'brk_glass',drop:[['diamond',0,1,.35],['emerald',0,2]]}),
+  mimic:mon('보물상자 괴물','🧰',3,26,'melee',3,2,.4,.8,'보물상자인 줄 알고 열었는데… 앙!',{m:'mimic',c:0xa8783e,c2:0xf5c518},{hop:1,snd:'chest',drop:[['emerald',1,3],['gold',1,2],['diamond',0,1,.2]]}),
+  goldslime:mon('황금 젤리','🟡',3,10,'slime',1,2.6,.45,.9,'아주 귀한 반짝 젤리! 금을 떨어뜨려요.',{m:'sli',c:0xf5c518,inner:0xfff080},{snd:'coin',drop:[['gold',1,3],['emerald',0,1]]}),
+  // 벚꽃 마을
+  ninetail:mon('구미호','🦊',3,30,'ranged',3,2.6,.3,.9,'꼬리가 아홉 개! 여우불을 쏴요.',{m:'quad',c:0xf8f4ff,s:[.34,.34,.65],lh:.28,lw:.1,hs:[.34,.3,.32],eye:0xff40a0,ex:[['b',.6,.14,.5,0xf8f4ff,0,.25,-.55],['b',.14,.5,.14,0xf8f4ff,.2,.4,-.55],['b',.14,.5,.14,0xf8f4ff,-.2,.4,-.55],['b',.14,.6,.14,0xffd8ee,0,.5,-.6],['h',.1,.16,.05,0xf8f4ff,.12,.22,-.05],['h',.1,.16,.05,0xf8f4ff,-.12,.22,-.05]]},{proj:'orb',night:1,snd:'squeak',drop:[['star',0,1,.4],['emerald',0,1,.3]]}),
+  crowgoblin:mon('까마귀 도깨비','🐦‍⬛',2,16,'melee',2,2.8,.25,1.1,'까만 날개와 긴 코의 산 도깨비.',{m:'imp',c:0x2a2a3a,c2:0xc82a2a,wing:0x1a1a22},{fly:1,night:1,snd:'chirp',drop:[['feather',1,2]]}),
+  lanternghost:mon('초롱 도깨비','🏮',2,12,'melee',2,2.2,.3,.6,'빨간 초롱불이 둥둥 떠다녀요.',{m:'ghost',c:0xff6a3a,flame:1},{fly:1,night:1,snd:'fire',drop:[['star',0,1,.25]]}),
+  oni:mon('빨간 도깨비','👹',2,30,'melee',3,1.8,.35,2.2,'방망이를 휘두르는 힘센 도깨비!',HUM(0xd84a3a,0xf0d040,0x3a2a1a,{sc:1.1,ex:[['h',.08,.18,.08,0xf8f0d0,.15,.32,0],['h',.08,.18,.08,0xf8f0d0,-.15,.32,0],['b',.52,.2,.28,0x1a1a1a,0,-.25,0]]}),{night:1,snd:'growl',drop:[['gold',0,1,.4],['emerald',0,1,.25]]}),
+  samurai:mon('해골 무사','⚔️',2,24,'melee',3,2.2,.3,1.95,'빨간 갑옷의 해골 무사.',HUM(0xe8e4d8,0xb82a2a,0x2a2a2a,{bony:1,ex:[['h',.56,.2,.56,0xb82a2a,0,.22,0],['h',.06,.25,.06,0xf5c518,0,.42,.2]]}),{undead:1,night:1,snd:'bone',drop:[['bone',0,2],['iron',0,1,.3]]}),
+  petalslime:mon('벚꽃 젤리','🌸',1,12,'slime',2,2,.5,1,'벚꽃잎이 들어 있는 분홍 젤리.',{m:'sli',c:0xf8a8c8,inner:0xfff0f6},{night:1,snd:'slime',drop:[['slimeball',0,1],['honey',0,1,.3]]}),
+  // 화산 지옥
+  fireimp:mon('불꽃 도깨비','😈',1,14,'ranged',2,2.4,.25,1,'작은 불덩이를 휙휙 던져요.',{m:'imp',c:0xe0442a,c2:0x3a1a1a,wing:0xff8a2a},{proj:'fireball',fly:1,snd:'fire',drop:[['firegem',0,1,.3]]}),
+  lavagolem:mon('용암 골렘','🌋',3,44,'melee',4,1.2,.5,2.2,'몸속에 용암이 부글부글!',{m:'golem',c:0x5a1a1a,sc:.85},{snd:'lava',drop:[['firegem',1,2]]}),
+  firebat:mon('불박쥐','🦇',1,8,'melee',1,3,.2,.4,'불꽃 날개를 퍼덕여요.',{m:'bat',c:0xe0602a},{fly:1,snd:'squeak',drop:[]}),
+  lavaworm:mon('용암 지렁이','🐛',2,22,'melee',2,1.8,.45,.6,'용암 속을 헤엄치는 지렁이.',{m:'snake',c:0x3a1a1a,c2:0xff7a1a,sc:1.7},{snd:'hiss',drop:[['firegem',0,1,.4]]}),
+  ashzombie:mon('잿빛 좀비','🧟',1,20,'melee',2,2.2,.3,1.95,'재를 뒤집어쓴 화산 좀비.',HUM(0x7a7a7a,0x4a4a4a,0x2a2a2a),{drop:[['rotten',0,1],['coal',0,2]]}),
+  smokeghost:mon('연기 유령','💨',2,14,'melee',2,2.4,.35,1,'연기처럼 사라졌다 나타나요.',{m:'ghost',c:0x9a9a9a},{fly:1,snd:'wail',drop:[['coal',0,1]]}),
+  // 별빛 하늘섬
+  stareye:mon('별 눈알','👁️',2,16,'ranged',2,2,.3,.6,'보라색 빛구슬을 쏘는 눈알.',{m:'eye',c:0xa040ff,c2:0x3a2a6a},{proj:'orb',fly:1,snd:'zap',drop:[['star',0,1,.5]]}),
+  voidslime:mon('어둠 젤리','🟣',1,14,'slime',2,2,.5,1,'우주처럼 까만 젤리. 속에 별이 반짝.',{m:'sli',c:0x2a1a4a,inner:0xb080ff},{snd:'slime',drop:[['star',0,1,.3],['slimeball',0,1]]}),
+  cloudimp:mon('번개 구름 요괴','🌩️',2,14,'ranged',2,2.4,.25,1,'번개 구슬을 찌릿!',{m:'imp',c:0xf0f4ff,c2:0xf0d040,wing:0xffffff},{proj:'orb',fly:1,snd:'zap',drop:[['star',0,1,.3]]}),
+  starknight:mon('별빛 기사','🛡️',3,40,'melee',4,1.8,.32,2,'별빛 갑옷의 기사. 마지막 섬의 수호자.',HUM(0x3a2a5a,0x6a4ab8,0x3a2a6a,{bony:1,ex:[['h',.56,.3,.56,0x8a6ad8,0,.15,0],['h',.06,.3,.06,0xffe14a,0,.4,0],['b',.4,.3,.24,0x8a6ad8,0,.15,0]]}),{snd:'bone',drop:[['star',1,2],['diamond',0,1,.15]]}),
+  voidbat:mon('어둠 박쥐','🦇',1,8,'melee',1,3,.2,.4,'별 사이를 날아다니는 박쥐.',{m:'bat',c:0x2a1a3a},{fly:1,snd:'squeak',drop:[]}),
+  starsnake:mon('별무늬 뱀','🐍',2,18,'melee',2,2.2,.3,.4,'몸에 별 무늬가 반짝여요.',{m:'snake',c:0x3a2a6a,c2:0xffe14a,sc:1.3},{snd:'hiss',drop:[['star',0,1,.3]]}),
+});
+// 지도마다 새 몬스터 넣기
+const ADD_MON={meadow:['babyzombie','bombskel','bombbox','blueslime','nightcrow','scarecrow','witch'],desert:['sandworm','cactusman','sandslime','jackal','scarab','sandghost'],jungle:['mantrap','gorilla','jungleimp','dartfrog','vampbat','treant'],
+  snow:['icegolem','frostbat','icewolf','snowslime','frostimp','iceknight'],arctic:['icespider','yetipup','blizzard','icecrab','icicle','frosteye'],dino:['compy','pachy','spino','fossilslime','mosquito','caveman'],
+  ocean:['zapjelly','giantcrab','seaserpent','pirparrot','ghostpirate'],mushroom:['sporeling','shroomknight','purpleslime','poisonmoth','fungalzombie','truffle'],mountain:['goblin','goblinarcher','cavebat','crystalgolem','mimic','goldslime'],
+  cherry:['ninetail','crowgoblin','lanternghost','oni','samurai','petalslime'],volcano:['fireimp','lavagolem','firebat','lavaworm','ashzombie','smokeghost'],sky:['stareye','voidslime','cloudimp','starknight','voidbat','starsnake']};
+for(const id in ADD_MON) ADD_MON[id].forEach(k=>{ const d=MOBS[k]; MAPS[id].monsters.push([k,d.r===3?1:(d.r===2?2:3)]); if(!d.night){ (MAPS[id].dayMon=MAPS[id].dayMon||[]).push(k); } });
+MAPS.ocean.fish.push('shark');
+// 낮에도 나오는 몬스터는 수를 줄여요
+['cactusman','scarab','mantrap','gorilla','dartfrog','treant','icegolem','icewolf','yetipup','icecrab','compy','pachy','spino','fossilslime','mosquito','zapjelly','giantcrab','seaserpent','pirparrot','truffle','jackal','sandworm'].forEach(k=>{ const d=MOBS[k]; if(d) d.dayOK=1; });
+
+/* ---------- 밸런스: 도윤이가 이길 수 있게 ---------- */
+Object.values(MOBS).forEach(d=>{
+  if(d.k==='monster'){ d.hp=Math.max(4,Math.round(d.hp*.65)); if(d.dmg) d.dmg=Math.max(1,Math.round(d.dmg*.6)); d.sp=Math.min(d.sp,3); }
+  if(d.k==='boss'){ d.hp=Math.round(d.hp*.6); d.dmg=Math.max(2,Math.round(d.dmg*.6)); }
+  if(d.ai==='neutral'&&d.dmg) d.dmg=Math.max(1,Math.round(d.dmg*.7));
+});
