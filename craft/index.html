@@ -71,6 +71,10 @@ button{font-family:inherit;color:#fff;border:none;cursor:pointer}
 #buildbar button{font-size:3.2vmin;font-weight:900;padding:1.8vmin 3vmin;border-radius:2.4vmin;box-shadow:0 .8vmin 0 #0006}
 #bbOk{background:#3aa64a} #bbNo{background:#d9443b} #bbRot{background:#2f7de1}
 #rescueBtn{position:absolute;left:50%;top:40vmin;transform:translateX(-50%);font-size:3.6vmin;font-weight:900;padding:1.6vmin 4vmin;border-radius:3vmin;background:#e0442ae6;border:.5vmin solid #fff;box-shadow:0 1vmin 0 #0006;animation:blink 1.2s infinite}
+#talkBtn{position:absolute;right:38vmin;bottom:14vmin;display:flex;flex-direction:column;align-items:center;gap:.4vmin;font-size:6vmin;line-height:1;padding:1.6vmin 3vmin;border-radius:3vmin;background:#2f7de1ee;border:.6vmin solid #fff;box-shadow:0 1vmin 0 #0006}
+#talkBtn b{font-size:3.2vmin} #talkBtn small{font-size:2.2vmin;font-weight:800;opacity:.9}
+#talkBtn.hot{background:#e8a81aee;animation:blink 1.2s infinite} #talkBtn.boss{background:#8a2ae0ee}
+#talkBtn:active{transform:scale(.93)}
 #undoBtn{display:none;position:absolute;left:50%;bottom:13vmin;transform:translateX(-50%);font-size:2.8vmin;font-weight:900;padding:1.2vmin 2.6vmin;border-radius:2.4vmin;background:#000b;border:.4vmin solid #fff6}
 .ab{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border:.7vmin solid #fff7;box-shadow:0 1vmin 0 #0005}
 .ab small{font-size:2.3vmin;font-weight:900;margin-top:.6vmin}
@@ -177,7 +181,7 @@ button{font-family:inherit;color:#fff;border:none;cursor:pointer}
   <div id="joyHint">여기를<br>밀어서<br>걷기</div>
   <div id="joy"><div id="knob"></div></div>
   <div id="bowHint" style="display:none"></div>
-  <button id="undoBtn">↩️ 되돌리기</button><button id="rescueBtn" style="display:none">🆘 꺼내 줘!</button>
+  <button id="talkBtn" style="display:none"></button><button id="undoBtn">↩️ 되돌리기</button><button id="rescueBtn" style="display:none">🆘 꺼내 줘!</button>
   <div id="hotbar"></div>
   <div id="buildbar"><span id="bbName"></span><button id="bbRot">🔄 돌리기</button><button id="bbOk">✅ 짓기</button><button id="bbNo">❌ 취소</button></div>
   <button class="ab" id="bBreak">⚔️<small>공격</small></button>

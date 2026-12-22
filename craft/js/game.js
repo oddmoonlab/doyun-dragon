@@ -500,6 +500,16 @@ $('parentBtn').onclick=()=>{ const a=6+Math.floor(Math.random()*4), b=7+Math.flo
   $('tuT').textContent='👨‍👩‍👦 부모님 확인'; $('tuP').innerHTML=`${a} × ${b} + ${c} = ?<br><input id="pin" inputmode="numeric" autocomplete="off"><br><button class="big sm" id="pinOk">30분 더 주기</button>`; $('tuToday').textContent='';
   $('pinOk').onclick=()=>{ if(+$('pin').value===ans){ playState().used=Math.max(0,LIMIT-1800); playState().warn=0; $('timeup').style.display='none'; timeEnded=false; if(started){ paused=false; musicSet(musicKey()); } save(); toast('⏰ 30분이 더 생겼어요',3); } else { $('pin').value=''; $('pin').placeholder='다시'; } }; };
 if(playState().used>=LIMIT){ timeEnded=true; $('tuT').textContent='⏰ 오늘 시간은 다 썼어요'; $('tuP').innerHTML='오늘 모험은 끝! 약속을 지키는 도윤이 최고예요 👍<br>내일 또 신나게 모험해요!'; $('tuToday').textContent=todaySummary(); $('timeup').style.display='flex'; }
+/* ================= 가까이 가면 뜨는 큰 버튼 ================= */
+let nearObj=null, nearKey='';
+function updateNear(){ let best=null,bd=4.2;
+  for(const n of npcs){ const d=Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z); if(d<bd&&Math.abs(n.pos.y-player.pos.y)<3){ bd=d; best={k:'npc',o:n}; } }
+  if(!best&&genInfo.altar&&!bossMob){ const a=genInfo.altar; if(Math.hypot(a[0]-player.pos.x,a[2]-player.pos.z)<4.5&&Math.abs(a[1]-player.pos.y)<4) best={k:'altar'}; }
+  nearObj=buildMode||!alive?null:best; const el=$('talkBtn');
+  const key=nearObj?(nearObj.k==='npc'?nearObj.o.id+(npcState(nearObj.o.id)||''):'altar'):'';
+  if(key!==nearKey){ nearKey=key; if(!nearObj) el.style.display='none'; else { el.style.display=''; if(nearObj.k==='npc'){ const n=nearObj.o.n, st=npcState(nearObj.o.id); el.innerHTML=`${n.e} <b>${st==='done'?'🎁 보상 받기':(st==='new'?'❗ 부탁 듣기':'💬 이야기하기')}</b><small>${n.n}</small>`; el.className=st?'hot':''; } else { el.innerHTML='🔮 <b>보스 부르기</b><small>보스 제단</small>'; el.className='boss'; } } } }
+$('talkBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); if(!nearObj||paused) return; if(nearObj.k==='npc'){ const o=nearObj.o; o.yaw=Math.atan2(player.pos.x-o.pos.x,player.pos.z-o.pos.z); talkTo(o); } else askBoss(); });
+
 /* ================= 메인 루프 ================= */
 const stuckP=new V(); let stuckT=0;
 let last=performance.now(), saveT=0, hungerT=0, regenT=0, spawnT=0, monT=0, insT=0, fishT=0, stepT=0, introSpin=0, hungryWarn=false, fallStart=null;
@@ -559,6 +569,7 @@ function step(dt){
     if(S.set.zom&&alive&&!bossMob&&nMon<(isDay()&&!M.always?3:7)){ if(under) spawnMonster(true); else if(!isDay()||M.always||(M.dayMon&&Math.random()<.5)) spawnMonster(false); } }
   updateProjs(dt); updateDrops(dt); updateOrbs(dt); updateParts(dt); updateFloats(dt); updateBuildQueue(dt); flushChunks();
   if(undoT>0){ undoT-=dt; $('undoBtn').style.display=undoT>0&&undoStack.length?'':'none'; }
+  updateNear();
   updateCompass(); updateQuestHUD(); $('blind').style.opacity=blindT>0?Math.min(.85,blindT):0;
   saveT+=dt; if(saveT>6){ saveT=0; if(saveDirty) save(); }
 }
