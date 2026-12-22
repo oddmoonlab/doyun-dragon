@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <title>도윤 크래프트</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a5a1a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="태블릿 터치로 하는 3D 블록 모험 게임 도윤 크래프트. 열두 개의 세계를 다니며 동물·곤충·물고기·몬스터 100여 종을 도감에 모으고, 검·도끼·활·지팡이로 몬스터와 보스를 물리쳐요. 버튼 하나로 집과 성을 짓는 쉬운 건축, 제작, 마을 사람 퀘스트, 옷 갈아입기가 있는 마인크래프트 같은 샌드박스 게임.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -220,5 +224,8 @@ button{font-family:inherit;color:#fff;border:none;cursor:pointer}
 <script src="js/engine.js"></script>
 <script src="js/creatures.js"></script>
 <script src="js/game.js"></script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){ navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{ try{ r.update(); }catch(e){} }).catch(()=>{}); }
+</script>
 </body>
 </html>
