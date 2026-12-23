@@ -86,6 +86,13 @@ const TILE_FNS={
   boneTop:()=>each((x,y)=>{ const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5)); P(x,y,0xe8e0c8,d<3?.8:.95+rr()*.08); }), boneSide:()=>each((x,y)=>P(x,y,0xe8e0c8,(x%5===0)?.85:.95+rr()*.08)),
   pedTop:()=>each((x,y)=>{ const d=Math.max(Math.abs(x-7.5),Math.abs(y-7.5)); P(x,y,d>6.5?0xf5c518:(d>5.5?0xd8a810:0xf4f0ea),.92+rr()*.08); }),
   pedSide:()=>each((x,y)=>{ P(x,y,(y<2||y>13)?0xf5c518:((y===3||y===12)?0xd8a810:0xf4f0ea),.92+rr()*.08); }),
+  giwa:()=>each((x,y)=>{ const row=y%4; let f=.85+rr()*.12; if(row===3) f=.55; if((x+(Math.floor(y/4)%2)*4)%8===0) f=.7; P(x,y,0x4a5568,f); }),
+  giwaSide:()=>each((x,y)=>{ let f=.85+rr()*.12; if(y%4===3) f=.55; P(x,y,0x3a4558,f); }),
+  concrete:()=>{ noiseT(0xb8bcc0,.1); for(let x=0;x<16;x++) P(x,15,0x9a9ea2); },
+  whitewall:()=>noiseT(0xf4f2ec,.05),
+  ironbeam:()=>each((x,y)=>{ const l=x===0||x===15||y===0||y===15||x===y||x===15-y; P(x,y,l?0x7a5a3a:0x5a4030,l?.95+rr()*.1:.55); }),
+  asphalt:()=>{ noiseT(0x3a3a3e,.25); speck(0,12,0x5a5a5e); },
+  plastY:()=>each((x,y)=>P(x,y,0xf8d030,(x<2||y<2)?1.12:.97+rr()*.04)), plastR:()=>each((x,y)=>P(x,y,0xe8403a,(x<2||y<2)?1.12:.97+rr()*.04)), plastB:()=>each((x,y)=>P(x,y,0x3a7ae8,(x<2||y<2)?1.12:.97+rr()*.04)),
   cloud:()=>noiseT(0xfafcff,.05), crate:()=>each((x,y)=>{ const e=x<2||x>13||y<2||y>13||x===y||x===15-y; P(x,y,e?0x8a5a2a:0xc8985a,.9+rr()*.12); }),
 };
 Object.keys(TILE_FNS).forEach((k,i)=>{ T[k]=i; _ti=i; TILE_FNS[k](); });
@@ -125,6 +132,7 @@ function fbm(x,z,s){ return vn(x/30,z/30,s)*.55+vn(x/14,z/14,s+1)*.3+vn(x/6,z/6,
 function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 
 /* ================= 청사진 놓기 (건축 + 마을 만들기 공용) ================= */
+const FCHAR={'1':'SOFA','2':'CHAIR','3':'TABLE','4':'TV','5':'FRIDGE','6':'COMPUTER','7':'DESK','8':'TOYBOX','9':'LAMP','0':'PLANT','!':'WASHER','@':'OVEN','#':'BATH','$':'WARDROBE','%':'PIANO','^':'AQUARIUM','&':'GAMEBOX','*':'LAPTOP','(':'TABLET',')':'CLOCK','~':'FAN'};
 function bpCells(bp,style,rot){ // → [{x,y,z,b}] 상대 좌표 (rot 0~3, 앞쪽 z)
   const st=STYLES.find(s=>s.id===style)||STYLES[0]; const cells=new Map(); const [w,d]=bp.sz;
   bp.f((x,y,z,ch)=>{ cells.set(x+','+y+','+z,[x,y,z,ch]); });
@@ -134,12 +142,14 @@ function bpCells(bp,style,rot){ // → [{x,y,z,b}] 상대 좌표 (rot 0~3, 앞�
       case 'G': b=B.GLASS; break; case 'D': b=B.DOOR; break; case 'B': b=B.BED; break; case 'C': b=B.CAMPFIRE; break; case 'T': b=B.LANTERN; break; case 'K': b=B.CHEST; break;
       case 'H': b=B.HAY; break; case 'f': b=B.FENCE; break; case 'w': b=B.WATER; break; case 'l': b=B.LEAVES; break; case 'g': b=B.GRASS; break; case 'P': b=B.FLOWERS; break;
       case 'Q': b=B.QUARTZ; break; case 'X': b=B.GLOWSTONE; break; case 's': b=B.SANDSTONE; break; case 'n': b=B.SNOW; break; case 'M': b=B.MELON; break; case 'U': b=B.PUMPKIN; break;
-      case 'r': b=B.WOOL_R; break; case 'o': b=B.WOOL_O; break; case 'y': b=B.WOOL_Y; break; case 'c': b=B.WOOL_C; break; case 'b': b=B.WOOL_B; break; case 'v': b=B.WOOL_V; break; case 'k': b=B.WOOL_K; break; case 'E': b=B.PEDESTAL; break;
-      default: return; }
+      case 'r': b=B.WOOL_R; break; case 'o': b=B.WOOL_O; break; case 'y': b=B.WOOL_Y; break; case 'c': b=B.WOOL_C; break; case 'b': b=B.WOOL_B; break; case 'v': b=B.WOOL_V; break; case 'k': b=B.WOOL_K; break; case 'E': b=B.PEDESTAL; break; case 'j': b=B.GIWA; break; case 'm': b=B.CONCRETE; break; case 'h': b=B.WHITEWALL; break; case 'i': b=B.IRONBEAM; break; case 'a': b=B.ASPHALT; break;
+      case 'Y': b=B.PLAST_Y; break; case 'Z': b=B.PLAST_R; break; case 'V': b=B.PLAST_B; break; case 'e': b=B.BOOKS; break; case 'd': b=B.SAND; break; case 'x': b=B.STONE; break; case 'u': b=B.COBBLE; break; case 'q': b=B.DPLANK; break; case '+': b=B.BRICK; break;
+      default: { const fk=FCHAR[ch]; if(fk){ b=B[fk]; break; } return; } }
+    const fr=(bp.frot&&bp.frot[ch])||0;
     // 회전: 기준은 가운데
     const cx=x-(w-1)/2, cz=z; let rx,rz;
     if(rot===0){ rx=cx; rz=cz; } else if(rot===1){ rx=cz; rz=-cx; } else if(rot===2){ rx=-cx; rz=-cz; } else { rx=-cz; rz=cx; }
-    out.push({x:Math.round(rx),y,z:Math.round(rz),b}); });
+    out.push({x:Math.round(rx),y,z:Math.round(rz),b,fr}); });
   return out;
 }
 function placeBPGen(id,style,ax,ay,az,rot){ const bp=BLUEPRINTS.find(b=>b.id===id)||HELPERS.find(b=>b.id===id); const cells=bpCells(bp,style,rot);
@@ -337,7 +347,7 @@ const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(72,1,.06,160); camera.rotation.order='YXZ'; scene.add(camera);
+const camera=new THREE.PerspectiveCamera(80,1,.06,160); camera.rotation.order='YXZ'; scene.add(camera);
 scene.fog=new THREE.Fog(0x8ccfff,30,72);
 const amb=new THREE.AmbientLight(0xffffff,.7); scene.add(amb);
 const sunL=new THREE.DirectionalLight(0xffffff,.6); sunL.position.set(.4,1,.3); scene.add(sunL);
@@ -371,7 +381,7 @@ let curTint=[1,1,1];
 function meshVoxels(getF,x0,x1,y0,y1,z0,z1,tint,shadeFn){ // 공용 메셔 (세계 + 미리보기)
   const A={p:[],c:[],u:[],i:[]}, Bt={p:[],c:[],u:[],i:[]}, G={p:[],c:[],u:[],i:[]};
   for(let y=y0;y<y1;y++) for(let z=z0;z<z1;z++) for(let x=x0;x<x1;x++){
-    const b=getF(x,y,z); if(!b) continue; const d=BD[b];
+    const b=getF(x,y,z); if(!b) continue; const d=BD[b]; if(d.furn) continue;
     for(let f=0;f<6;f++){ const F=FACES[f]; if(f===2&&y===0) continue;
       const nx=x+F.d[0],ny=y+F.d[1],nz=z+F.d[2]; const nb=getF(nx,ny,nz);
       if(nb){ const nd=BD[nb]; if(!nd.transp&&nb!==B.LAVA) continue; if(d.transp&&nb===b) continue; if(b===B.WATER&&nb===B.ICE) continue; if(b===B.LAVA&&nb===B.LAVA) continue; }

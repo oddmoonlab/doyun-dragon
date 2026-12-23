@@ -90,10 +90,39 @@ const BLOCK_DEFS = [
   ['WOOL_C','하늘색 양털','woolC',0,0,{mat:'soft'}],
   ['TNTISH','장식 상자','crate',0,0,{mat:'wood'}],
   ['PEDESTAL','전시대','pedTop','pedSide','pedSide',{mat:'stone'}],
+  ['GIWA','기와','giwa','giwaSide','giwa',{mat:'stone'}],
+  ['CONCRETE','콘크리트','concrete',0,0,{mat:'stone'}],
+  ['WHITEWALL','하얀 벽','whitewall',0,0,{mat:'stone'}],
+  ['IRONBEAM','쇠 기둥','ironbeam',0,0,{mat:'stone'}],
+  ['ASPHALT','아스팔트','asphalt',0,0,{mat:'stone'}],
+  ['PLAST_Y','노란 플라스틱','plastY',0,0,{mat:'soft'}],
+  ['PLAST_R','빨간 플라스틱','plastR',0,0,{mat:'soft'}],
+  ['PLAST_B','파란 플라스틱','plastB',0,0,{mat:'soft'}],
+  ['SOFA','소파','plank',0,0,{mat:'wood',furn:'sofa',transp:1}],
+  ['CHAIR','의자','plank',0,0,{mat:'wood',furn:'chair',transp:1}],
+  ['TABLE','식탁','plank',0,0,{mat:'wood',furn:'table',transp:1}],
+  ['TV','텔레비전','plank',0,0,{mat:'wood',furn:'tv',transp:1}],
+  ['LAPTOP','노트북','plank',0,0,{mat:'wood',furn:'laptop',transp:1}],
+  ['TABLET','태블릿','plank',0,0,{mat:'wood',furn:'tablet',transp:1}],
+  ['GAMEBOX','게임기','plank',0,0,{mat:'wood',furn:'gamebox',transp:1}],
+  ['FRIDGE','냉장고','plank',0,0,{mat:'wood',furn:'fridge',transp:1}],
+  ['LAMP','스탠드','plank',0,0,{mat:'wood',furn:'lamp',transp:1}],
+  ['PIANO','피아노','plank',0,0,{mat:'wood',furn:'piano',transp:1}],
+  ['CLOCK','시계','plank',0,0,{mat:'wood',furn:'clock',transp:1}],
+  ['OVEN','가스레인지','plank',0,0,{mat:'wood',furn:'oven',transp:1}],
+  ['WASHER','세탁기','plank',0,0,{mat:'wood',furn:'washer',transp:1}],
+  ['PLANT','화분','plank',0,0,{mat:'wood',furn:'plant',transp:1}],
+  ['FAN','선풍기','plank',0,0,{mat:'wood',furn:'fan',transp:1}],
+  ['BATH','욕조','plank',0,0,{mat:'wood',furn:'bath',transp:1}],
+  ['COMPUTER','컴퓨터 책상','plank',0,0,{mat:'wood',furn:'computer',transp:1}],
+  ['DESK','책상','plank',0,0,{mat:'wood',furn:'desk',transp:1}],
+  ['WARDROBE','옷장','plank',0,0,{mat:'wood',furn:'wardrobe',transp:1}],
+  ['TOYBOX','장난감 상자','plank',0,0,{mat:'wood',furn:'toybox',transp:1}],
+  ['AQUARIUM','어항','plank',0,0,{mat:'wood',furn:'aquarium',transp:1}],
 ];
 
 /* 가방의 블록 목록(무제한으로 쓰는 건축 블록) */
-const BUILD_KEYS = ['PEDESTAL','PLANK','DPLANK','LOG','BIRCH','CHERRY','COBBLE','STONE','BRICK','QUARTZ','SANDSTONE','TERRA','MOSSY','PRISM','PURPUR','NBRICK','GLASS','DOOR','BED','CAMPFIRE','LANTERN','PUMPKIN','BOOKS','FENCE','HAY','TNTISH','WOOL_W','WOOL_R','WOOL_O','WOOL_Y','WOOL_G','WOOL_C','WOOL_B','WOOL_V','WOOL_P','WOOL_K','GRASS','FLOWERS','DIRT','SAND','GRAVEL','SNOW','ICE','CLOUD','LEAVES','CLEAVES','MELON','CACTUS','CORAL_P','CORAL_B','CORAL_Y','GLOWSTONE','GOLD','DIAMOND','OBSIDIAN','BONEB'];
+const BUILD_KEYS = ['PEDESTAL','GIWA','CONCRETE','WHITEWALL','IRONBEAM','ASPHALT','PLAST_Y','PLAST_R','PLAST_B','PLANK','DPLANK','LOG','BIRCH','CHERRY','COBBLE','STONE','BRICK','QUARTZ','SANDSTONE','TERRA','MOSSY','PRISM','PURPUR','NBRICK','GLASS','DOOR','BED','CAMPFIRE','LANTERN','PUMPKIN','BOOKS','FENCE','HAY','TNTISH','WOOL_W','WOOL_R','WOOL_O','WOOL_Y','WOOL_G','WOOL_C','WOOL_B','WOOL_V','WOOL_P','WOOL_K','GRASS','FLOWERS','DIRT','SAND','GRAVEL','SNOW','ICE','CLOUD','LEAVES','CLEAVES','MELON','CACTUS','CORAL_P','CORAL_B','CORAL_Y','GLOWSTONE','GOLD','DIAMOND','OBSIDIAN','BONEB'];
 
 /* ---------- 아이템 ----------
    t: weapon(무기) tool(곡괭이) bow staff net mat(재료) food armor ammo special
@@ -727,3 +756,95 @@ Object.values(MOBS).forEach(d=>{
   if(d.k==='boss'){ d.hp=Math.round(d.hp*.6); d.dmg=Math.max(2,Math.round(d.dmg*.6)); }
   if(d.ai==='neutral'&&d.dmg) d.dmg=Math.max(1,Math.round(d.dmg*.7));
 });
+
+const FURN_KEYS = ["SOFA", "CHAIR", "TABLE", "TV", "LAPTOP", "TABLET", "GAMEBOX", "FRIDGE", "LAMP", "PIANO", "CLOCK", "OVEN", "WASHER", "PLANT", "FAN", "BATH", "COMPUTER", "DESK", "WARDROBE", "TOYBOX", "AQUARIUM"];
+
+/* ---------- 가구 ----------  [가로,높이,깊이,색,x,y,z,표시]  표시: g 빛남, s 화면, b 날개, d 세탁통, f 물고기, l 불빛, t 투명, w 물, c 꽃
+   act: 가까이 가서 누르면 하는 일 */
+const W_=0x9a6a3a, DK=0x2a2a2e;
+const FURN = {
+  sofa:{n:'소파',e:'🛋️',act:'sit',btn:'앉기',parts:[[1,.35,.8,0x3a6ab8,0,.2,0],[.9,.12,.6,0x5a8ad8,0,.42,.05],[1,.5,.2,0x3a6ab8,0,.6,-.32],[.15,.3,.8,0x2a5aa8,.43,.5,0],[.15,.3,.8,0x2a5aa8,-.43,.5,0],[.2,.14,.06,0xf0c040,.2,.6,-.2],[.2,.14,.06,0xe05a5a,-.2,.6,-.2]]},
+  chair:{n:'의자',e:'🪑',act:'sit',btn:'앉기',parts:[[.06,.45,.06,W_,.2,.22,.2],[.06,.45,.06,W_,-.2,.22,.2],[.06,.45,.06,W_,.2,.22,-.2],[.06,.45,.06,W_,-.2,.22,-.2],[.5,.08,.5,W_,0,.47,0],[.5,.5,.06,W_,0,.75,-.22]]},
+  table:{n:'식탁',e:'🍽️',act:'meal',btn:'밥 먹기',parts:[[1,.08,1,0xb98a52,0,.96,0],[.08,.92,.08,W_,.42,.46,.42],[.08,.92,.08,W_,-.42,.46,.42],[.08,.92,.08,W_,.42,.46,-.42],[.08,.92,.08,W_,-.42,.46,-.42],[.3,.02,.3,0xffffff,.2,1.01,.1],[.3,.02,.3,0xffffff,-.2,1.01,-.1]]},
+  tv:{n:'텔레비전',e:'📺',act:'tv',btn:'켜기',parts:[[.4,.06,.25,DK,0,.03,0],[.08,.2,.08,DK,0,.15,0],[.95,.62,.08,0x111114,0,.56,0],[.86,.52,.02,0x1a2030,0,.56,.045,'s']]},
+  laptop:{n:'노트북',e:'💻',act:'quests',btn:'할 일 보기',parts:[[.55,.04,.4,0xb8bcc8,0,.02,.05],[.5,.02,.25,0x3a3a44,0,.045,.08],[.55,.36,.03,0xb8bcc8,0,.22,-.16],[.5,.3,.01,0x5ab8ff,0,.22,-.14,'gs']]},
+  tablet:{n:'태블릿',e:'📱',act:'bigmap',btn:'지도 보기',parts:[[.3,.04,.22,0x555560,0,.02,0],[.06,.14,.06,0x555560,0,.1,-.04],[.48,.34,.03,0x1a1a1e,0,.3,0],[.42,.28,.01,0x6ad8a8,0,.3,.02,'gs']]},
+  gamebox:{n:'게임기',e:'🎮',act:'game',btn:'게임하기',parts:[[.55,.14,.38,0x2a2a3a,0,.07,0],[.06,.03,.02,0x40ff40,0,.1,.2,'g'],[.26,.06,.14,0xe02a2a,.17,.17,.24],[.26,.06,.14,0x2a6ae8,-.17,.17,.24],[.05,.05,.03,0xffffff,.2,.21,.24],[.05,.05,.03,0xffffff,-.14,.21,.24]]},
+  fridge:{n:'냉장고',e:'🧊',act:'fridge',btn:'열어 보기',parts:[[.9,1,.8,0xeef2f6,0,.5,0],[.92,.02,.82,0x9aa8b8,0,.62,0],[.04,.2,.04,0x9aa8b8,.36,.82,.42],[.04,.28,.04,0x9aa8b8,.36,.38,.42],[.12,.12,.01,0xff5a5a,-.22,.78,.405],[.1,.1,.01,0x5ad85a,-.05,.7,.405]]},
+  lamp:{n:'스탠드',e:'💡',act:'lamp',btn:'불 켜기',parts:[[.3,.05,.3,DK,0,.025,0],[.05,.6,.05,DK,0,.33,0],[.4,.25,.4,0xfff0c0,0,.74,0,'l']]},
+  piano:{n:'피아노',e:'🎹',act:'piano',btn:'연주하기',parts:[[1,.75,.45,0x1a1a1a,0,.47,-.12],[.95,.05,.2,0xffffff,0,.62,.2],[.06,.04,.12,0x111111,-.3,.66,.16],[.06,.04,.12,0x111111,-.1,.66,.16],[.06,.04,.12,0x111111,.1,.66,.16],[.06,.04,.12,0x111111,.3,.66,.16],[.08,.6,.08,0x1a1a1a,.45,.3,.22],[.08,.6,.08,0x1a1a1a,-.45,.3,.22]]},
+  clock:{n:'시계',e:'🕰️',act:'clock',btn:'시간 보기',parts:[[.5,.9,.3,0x8a5a2a,0,.45,-.2],[.4,.4,.02,0xfffff0,0,.65,-.04],[.06,.06,.01,DK,0,.65,-.025],[.06,.3,.02,0xd8a810,0,.25,-.04]]},
+  oven:{n:'가스레인지',e:'🍳',act:'cook',btn:'요리하기',parts:[[.9,.9,.8,0xe8e8ec,0,.45,0],[.9,.04,.8,DK,0,.92,0],[.22,.02,.22,0x555555,.2,.95,.15],[.22,.02,.22,0x555555,-.2,.95,-.15],[.6,.35,.02,DK,0,.4,.41],[.08,.08,.04,DK,-.3,.78,.41],[.08,.08,.04,DK,.3,.78,.41]]},
+  washer:{n:'세탁기',e:'🫧',act:'washer',btn:'빨래하기',parts:[[.9,.95,.8,0xf8f8fa,0,.47,0],[.56,.56,.02,0x9aa8b8,0,.45,.405],[.46,.46,.02,0x8ac8f0,0,.45,.415,'d'],[.25,.08,.02,0x5a8ad8,.25,.85,.405]]},
+  plant:{n:'화분',e:'🪴',act:'plant',btn:'물 주기',parts:[[.36,.3,.36,0xc8602a,0,.15,0],[.3,.04,.3,0x5a3a1a,0,.31,0],[.06,.4,.06,0x3a8a2a,0,.5,0],[.3,.12,.12,0x4ab83a,.12,.55,0],[.12,.12,.3,0x4ab83a,0,.65,.1],[.3,.12,.12,0x4ab83a,-.1,.75,0],[.2,.2,.2,0xff6aa8,0,.9,0,'c']]},
+  fan:{n:'선풍기',e:'🌀',act:'fan',btn:'켜기',parts:[[.35,.05,.35,0xf0f0f0,0,.025,0],[.05,.6,.05,0xf0f0f0,0,.33,0],[.18,.18,.18,0xf0f0f0,0,.68,0],[.5,.06,.02,0x8ac8f0,0,.68,.11,'b'],[.06,.5,.02,0x8ac8f0,0,.68,.11,'b']]},
+  bath:{n:'욕조',e:'🛁',act:'bath',btn:'목욕하기',parts:[[.95,.5,.85,0xffffff,0,.25,0],[.8,.04,.7,0x6ac8ff,0,.46,0,'w'],[.08,.25,.08,0xc8c8d0,0,.6,-.38],[.08,.06,.2,0xc8c8d0,0,.72,-.3]]},
+  computer:{n:'컴퓨터 책상',e:'🖥️',act:'dex',btn:'도감 보기',parts:[[1,.06,.7,0xb98a52,0,.72,0],[.06,.7,.06,W_,.45,.35,.3],[.06,.7,.06,W_,-.45,.35,.3],[.06,.7,.06,W_,.45,.35,-.3],[.06,.7,.06,W_,-.45,.35,-.3],[.55,.38,.04,0x1a1a1e,0,.98,-.2],[.5,.32,.01,0xffd860,0,.98,-.175,'gs'],[.45,.03,.15,0x3a3a44,0,.77,.12]]},
+  desk:{n:'책상',e:'📝',act:'craft',btn:'만들기 책상',parts:[[1,.06,.65,0xd8b080,0,.72,0],[.35,.7,.6,0xb98a52,.32,.35,0],[.06,.7,.06,W_,-.45,.35,.28],[.06,.7,.06,W_,-.45,.35,-.28],[.25,.04,.18,0xffffff,-.2,.76,.05],[.04,.04,.2,0xf0c040,-.05,.77,0]]},
+  wardrobe:{n:'옷장',e:'👕',act:'clothes',btn:'옷 갈아입기',parts:[[.95,1,.6,0x8a5a2a,0,.5,0],[.01,.9,.01,0x5a3a1a,0,.5,.305],[.04,.14,.04,0xf5c518,.06,.55,.31],[.04,.14,.04,0xf5c518,-.06,.55,.31]]},
+  toybox:{n:'장난감 상자',e:'🧸',act:'toy',btn:'장난감 꺼내기',parts:[[.8,.45,.55,0xf0c030,0,.225,0],[.82,.08,.57,0xe05a5a,0,.42,0],[.2,.2,.2,0xe02a2a,-.2,.56,0],[.18,.18,.18,0x2a8ae0,.15,.55,.05],[.12,.25,.12,0x8a5a2a,.05,.6,-.1]]},
+  aquarium:{n:'어항',e:'🐠',act:'fish',btn:'먹이 주기',parts:[[.95,.4,.55,0xb98a52,0,.2,0],[.95,.5,.55,0x9ad8ff,0,.65,0,'t'],[.12,.08,.04,0xff8a1a,-.2,.65,0,'f'],[.1,.07,.04,0xffe040,.15,.55,.05,'f'],[.8,.04,.4,0xe8d090,0,.42,0]]},
+};
+
+/* ---------- 우리 동네 건물·문화유산 ---------- */
+const TOWN = [
+  {id:'furnhouse',cat:'house',n:'가구 있는 집',e:'🏠',sign:'🏠 우리 집',sz:[9,9],frot:{'4':2},f:p=>{ _box(p,0,-1,0,8,-1,8,'F'); _walls(p,0,0,0,8,3,8,'W'); [[0,0],[8,0],[0,8],[8,8]].forEach(([x,z])=>_box(p,x,0,z,x,3,z,'L'));
+      p(4,0,0,'D'); p(4,1,0,'D'); [2,6].forEach(x=>p(x,1,0,'G')); [3,5].forEach(z=>{ p(0,1,z,'G'); p(8,1,z,'G'); }); p(4,2,8,'G');
+      p(3,0,6,'1'); p(4,0,6,'1'); p(5,0,6,'1'); p(4,0,3,'4'); p(1,0,7,'B'); p(7,0,7,'$'); p(7,0,1,'5'); p(7,0,3,'@'); p(1,0,3,'3'); p(1,0,2,'2'); p(1,0,4,'2'); p(1,0,1,'9'); p(7,0,5,'0'); p(1,0,5,'e'); p(4,3,4,'T'); _roof(p,-1,4,-1,9,9,'R'); }},
+  {id:'apt',cat:'town',n:'아파트',e:'🏢',sign:'🏢 101동',sz:[7,7],f:p=>{ _box(p,0,-1,0,6,-1,6,'m'); for(let y=0;y<18;y++) for(let x=0;x<7;x++) for(let z=0;z<7;z++){ const e=x===0||x===6||z===0||z===6; if(!e){ p(x,y,z,' '); continue; }
+        const win=(y%3===1)&&((x===2||x===4)&&(z===0||z===6)||(z===2||z===4)&&(x===0||x===6)); p(x,y,z,win?'G':((y%3===2)?'m':'h')); }
+      p(3,0,0,'D'); p(3,1,0,'D'); const ring=[[1,1],[2,1],[3,1],[4,1],[5,1],[5,2],[5,3],[5,4],[5,5],[4,5],[3,5],[2,5],[1,5],[1,4],[1,3],[1,2]]; for(let y=0;y<17;y++){ const [x,z]=ring[(y+2)%16]; p(x,y,z,'m'); }
+      _box(p,0,18,0,6,18,6,'m'); const [hx,hz]=ring[(17+2)%16]; p(hx,18,hz,' '); _box(p,4,19,4,5,20,5,'c'); p(3,10,3,'T'); p(3,4,3,'T'); }},
+  {id:'mart',cat:'town',n:'편의점',e:'🏪',sign:'🏪 편의점',sz:[9,7],f:p=>{ _box(p,0,-1,0,8,-1,6,'m'); _walls(p,0,0,0,8,3,6,'h'); for(let x=1;x<8;x++) for(let y=0;y<3;y++) p(x,y,0,'G'); p(4,0,0,'D'); p(4,1,0,'D');
+      for(let x=0;x<9;x++){ p(x,3,0,x%3===0?'b':(x%3===1?'g':'o')); } _box(p,0,4,0,8,4,6,'m'); [2,6].forEach(x=>p(x,4,3,'X'));
+      for(let x=1;x<8;x++) p(x,0,5,'5'); [1,2,6,7].forEach(x=>{ p(x,0,3,'e'); }); p(7,0,1,'6'); p(1,0,1,'8'); }},
+  {id:'daiso',cat:'town',n:'다이소',e:'🛒',sign:'🛒 다이소',sz:[11,7],f:p=>{ _box(p,0,-1,0,10,-1,6,'m'); _walls(p,0,0,0,10,3,6,'h'); for(let x=1;x<10;x++) for(let y=0;y<2;y++) p(x,y,0,'G'); p(5,0,0,'D'); p(5,1,0,'D');
+      for(let x=0;x<11;x++){ p(x,2,0,'r'); p(x,3,0,'r'); } _box(p,0,4,0,10,4,6,'m'); [2,5,8].forEach(x=>p(x,4,3,'X'));
+      [2,5,8].forEach(x=>{ for(let z=2;z<5;z++){ p(x,0,z,'e'); p(x,1,z,'e'); } }); for(let x=1;x<10;x++) if(x%3) p(x,0,5,'K'); p(9,0,1,'8'); p(1,0,1,')'); p(1,0,3,'0'); }},
+  {id:'tkd',cat:'town',n:'태권도장',e:'🥋',sign:'🥋 태권도장',sz:[11,9],f:p=>{ for(let x=0;x<11;x++) for(let z=0;z<9;z++) p(x,-1,z,(x+z)%2?'r':'b'); _walls(p,0,0,0,10,4,8,'h'); [2,4,6,8].forEach(x=>{ p(x,2,0,'G'); p(x,2,8,'G'); }); p(5,0,0,'D'); p(5,1,0,'D');
+      for(let x=0;x<11;x++) p(x,4,0,'r'); _box(p,0,5,0,10,5,8,'b'); for(let x=1;x<10;x++) p(x,1,7,'G'); p(2,0,7,'f'); p(2,1,7,'f'); p(2,2,7,'r'); p(8,0,7,'K'); p(8,1,7,'y'); [3,7].forEach(x=>p(x,5,4,'X')); }},
+  {id:'kinder',cat:'town',n:'유치원',e:'🌈',sign:'🌈 해님 유치원',sz:[11,9],f:p=>{ for(let x=0;x<11;x++) for(let z=0;z<9;z++) p(x,-1,z,'c'); for(let y=0;y<4;y++) for(let x=0;x<11;x++) for(let z=0;z<9;z++){ const e=x===0||x===10||z===0||z===8; p(x,y,z,e?['y','o','g','b'][y]:' '); }
+      [2,4,6,8].forEach(x=>{ p(x,1,0,'G'); p(x,2,0,'G'); }); p(5,0,0,'D'); p(5,1,0,'D'); [2,6].forEach(z=>{ p(0,1,z,'G'); p(10,1,z,'G'); });
+      _roof(p,-1,4,-1,11,9,'r'); p(2,0,6,'8'); p(3,0,6,'8'); p(8,0,6,'%'); p(5,0,4,'3'); p(4,0,4,'2'); p(6,0,4,'2'); p(5,0,5,'2'); p(5,0,3,'2'); p(9,0,2,'0'); p(1,0,2,'4'); p(5,3,4,'T'); }},
+  {id:'police',cat:'town',n:'경찰서',e:'🚓',sign:'🚓 경찰서',sz:[11,9],f:p=>{ _box(p,0,-1,0,10,-1,8,'m'); _walls(p,0,0,0,10,4,8,'h'); for(let x=0;x<11;x++) p(x,3,0,'b'); [2,8].forEach(x=>{ p(x,1,0,'G'); p(x,1,8,'G'); }); [4,5,6].forEach(x=>{ p(x,0,0,x===5?'D':'G'); p(x,1,0,x===5?'D':'G'); });
+      _box(p,0,5,0,10,5,8,'m'); p(1,6,1,'r'); p(2,6,1,'b'); p(9,6,1,'b'); p(8,6,1,'r'); p(5,6,4,'X');
+      [[2,3],[2,6],[8,3],[8,6]].forEach(([x,z])=>{ p(x,0,z,'6'); p(x,0,z+1,'2'); }); p(5,0,7,'$'); p(9,0,7,')'); p(1,0,7,'0'); }},
+  {id:'fire',cat:'town',n:'소방서',e:'🚒',sign:'🚒 소방서',sz:[11,11],f:p=>{ _box(p,0,-1,0,10,-1,10,'m'); _walls(p,0,0,0,10,5,10,'+'); for(let x=0;x<11;x++) p(x,4,0,'h'); for(const x0 of [1,6]) for(let x=x0;x<x0+4;x++) for(let y=0;y<4;y++) p(x,y,0,' ');
+      _box(p,0,6,0,10,6,10,'m'); for(let y=6;y<10;y++){ p(8,y,8,'+'); p(10,y,8,'+'); p(8,y,10,'+'); p(10,y,10,'+'); p(9,y,10,'+'); p(10,y,9,'+'); } _box(p,8,10,8,10,10,10,'m');
+      // 소방차
+      for(let z=2;z<7;z++) for(let x=2;x<5;x++){ p(x,0,z,(z===2&&x>=2)?'G':'Z'); if(z>2) p(x,1,z,'Z'); } p(2,0,2,'Z'); p(4,0,2,'Z'); for(let z=3;z<7;z++) p(3,2,z,'i'); p(2,1,2,'X'); p(4,1,2,'X');
+      p(8,0,7,'$'); p(7,0,7,'2'); p(9,0,2,'7'); p(9,0,3,'2'); }},
+  {id:'park',cat:'town',n:'놀이터',e:'🛝',sign:'🛝 놀이터',sz:[13,11],f:p=>{ for(let x=0;x<13;x++) for(let z=0;z<11;z++){ p(x,-1,z,'d'); for(let y=0;y<5;y++) p(x,y,z,' '); const e=x===0||x===12||z===0||z===10; if(e&&!(x>=5&&x<=7&&z===0)) p(x,0,z,'f'); }
+      // 미끄럼틀
+      [[2,2],[3,2],[2,3],[3,3]].forEach(([x,z])=>{ p(x,0,z,'i'); p(x,1,z,'i'); p(x,2,z,'V'); }); p(2,0,5,'Y'); p(2,1,4,'Y'); p(4,1,2,'Y'); p(4,1,3,'Y'); p(5,0,2,'Y'); p(5,0,3,'Y'); [[1,2],[1,3],[2,1],[3,1]].forEach(([x,z])=>p(x,3,z,'f'));
+      // 그네
+      for(let y=0;y<4;y++){ p(8,y,2,'i'); p(11,y,2,'i'); } for(let x=8;x<12;x++) p(x,4,2,'i'); p(9,1,2,'Z'); p(10,1,2,'V'); p(9,2,2,'f'); p(10,2,2,'f'); p(9,3,2,'f'); p(10,3,2,'f');
+      // 시소
+      p(4,0,7,'i'); for(let x=2;x<7;x++) p(x,1,7,'Y'); p(2,2,7,'Z'); p(6,2,7,'V');
+      // 모래놀이터
+      for(let x=8;x<12;x++) for(let z=6;z<10;z++){ const e=x===8||x===11||z===6||z===9; p(x,0,z,e?'q':' '); } p(9,0,7,'d'); p(10,0,8,'d');
+      p(6,0,9,'1'); p(1,0,9,'0'); }},
+  {id:'eiffel',cat:'heritage',n:'에펠탑',e:'🗼',sign:'🗼 에펠탑',sz:[15,15],f:p=>{ const c=7; for(let x=0;x<15;x++) for(let z=0;z<15;z++) p(x,-1,z,'Q');
+      for(let y=0;y<27;y++){ const hw=Math.max(0,Math.round(7*Math.pow(1-y/27,1.5))); for(let x=c-hw;x<=c+hw;x++) for(let z=c-hw;z<=c+hw;z++){ const dx=Math.abs(x-c),dz=Math.abs(z-c),edge=dx===hw||dz===hw;
+          if(y<7){ if(dx>=hw-1&&dz>=hw-1) p(x,y,z,'i'); } else if(y===7||y===14){ if(dx>=hw-1||dz>=hw-1) p(x,y,z,'i'); } else if(edge&&((x+z+y)%2===0||(dx===hw&&dz===hw))) p(x,y,z,'i'); } }
+      for(let x=c-4;x<=c+4;x++){ p(x,5,c-6,'i'); p(x,5,c+6,'i'); p(c-6,5,x,'i'); p(c+6,5,x,'i'); } p(c,27,c,'i'); p(c,28,c,'X'); p(c,15,c,'T'); p(c,8,c,'T'); }},
+  {id:'palace',cat:'heritage',n:'경복궁',e:'🏯',sign:'🏯 경복궁 근정전',sz:[15,11],f:p=>{ _box(p,0,-1,0,14,-1,10,'Q'); _box(p,1,0,1,13,0,9,'Q'); for(let x=6;x<9;x++) p(x,0,0,'Q');
+      for(let x=2;x<=12;x++) for(let z=2;z<=8;z++) for(let y=1;y<6;y++) p(x,y,z,' ');
+      for(const x of [2,4,6,8,10,12]) for(const z of [2,8]) for(let y=1;y<5;y++) p(x,y,z,'r'); for(const z of [4,6]) for(const x of [2,12]) for(let y=1;y<5;y++) p(x,y,z,'r');
+      for(let x=3;x<12;x++) if(x%2) for(let y=1;y<4;y++) p(x,y,8,'q'); for(let z=3;z<8;z++) if(z!==4&&z!==6) for(let y=1;y<4;y++){ p(2,y,z,'q'); p(12,y,z,'q'); }
+      for(let x=2;x<=12;x++){ p(x,5,2,x%2?'g':'r'); p(x,5,8,x%2?'g':'r'); } for(let z=2;z<=8;z++){ p(2,5,z,z%2?'g':'r'); p(12,5,z,z%2?'g':'r'); }
+      for(let x=0;x<=14;x++) for(let z=0;z<=10;z++) p(x,6,z,'j'); [[0,0],[14,0],[0,10],[14,10]].forEach(([x,z])=>p(x,7,z,'j'));
+      for(let x=4;x<=10;x++) for(let z=4;z<=6;z++) p(x,7,z,(x===4||x===10||z===4||z===6)?((x+z)%2?'g':'r'):' ');
+      for(let x=2;x<=12;x++) for(let z=2;z<=8;z++) p(x,8,z,'j'); [[2,2],[12,2],[2,8],[12,8]].forEach(([x,z])=>p(x,9,z,'j')); _roof(p,4,9,4,10,6,'j');
+      p(7,1,7,'y'); p(7,2,7,'y'); p(6,1,7,'r'); p(8,1,7,'r'); p(7,4,5,'T'); }},
+  {id:'gate',cat:'heritage',n:'숭례문',e:'⛩️',sign:'⛩️ 숭례문',sz:[13,5],f:p=>{ _box(p,0,-1,0,12,3,4,'u'); _box(p,5,0,0,7,2,4,' '); p(6,3,0,'u');
+      _box(p,0,4,0,12,4,4,'q'); for(const x of [1,4,8,11]) for(const z of [0,4]) for(let y=5;y<7;y++) p(x,y,z,'r'); for(let x=1;x<=11;x++){ p(x,7,0,x%2?'g':'r'); p(x,7,4,x%2?'g':'r'); }
+      for(let x=-1;x<=13;x++) for(let z=-1;z<=5;z++) p(x,8,z,'j'); [[-1,-1],[13,-1],[-1,5],[13,5]].forEach(([x,z])=>p(x,9,z,'j')); _roof(p,1,9,1,11,3,'j'); }},
+  {id:'cheom',cat:'heritage',n:'첨성대',e:'🏺',sign:'🏺 첨성대',sz:[7,7],f:p=>{ _box(p,0,-1,0,6,-1,6,'Q'); _box(p,0,0,0,6,0,6,'x');
+      for(let y=1;y<11;y++){ const r=3.1-y*.1; for(let x=0;x<7;x++) for(let z=0;z<7;z++){ const d=Math.hypot(x-3,z-3); if(d<=r&&d>r-1.1) p(x,y,z,'x'); else if(d<=r-1.1) p(x,y,z,' '); } }
+      p(3,5,0,' '); p(3,6,0,' '); p(3,5,1,' '); p(3,6,1,' '); for(let y=11;y<13;y++) for(let x=1;x<6;x++) for(let z=1;z<6;z++) if(x===1||x===5||z===1||z===5) p(x,y,z,'x'); }},
+  {id:'ntower',cat:'heritage',n:'남산타워',e:'📡',sign:'📡 남산타워',sz:[7,7],f:p=>{ _box(p,0,-1,0,6,-1,6,'m'); _box(p,2,0,2,4,13,4,'m'); p(3,0,2,'D'); p(3,1,2,'D');
+      _box(p,0,13,0,6,13,6,'m'); for(let y=14;y<17;y++) for(let x=0;x<7;x++) for(let z=0;z<7;z++){ const e=x===0||x===6||z===0||z===6; p(x,y,z,e?'G':' '); } _box(p,0,17,0,6,17,6,'m');
+      for(let y=18;y<25;y++) p(3,y,3,'i'); p(3,25,3,'X'); p(3,14,3,'T'); }},
+];
+BLUEPRINTS.push(...TOWN);

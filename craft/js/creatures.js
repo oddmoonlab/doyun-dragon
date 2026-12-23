@@ -368,3 +368,6 @@ function bpThumb(bp,style){ const key='bp_'+bp.id+'_'+style; if(thumbCache[key])
     thumbScene.add(grp_); const bb=new THREE.Box3().setFromObject(grp_); const c=bb.getCenter(new V()), sz=bb.getSize(new V()); const r=Math.max(sz.x,sz.y,sz.z);
     thumbCam.position.set(c.x+r*1.1,c.y+r*.9,c.z-r*1.6); thumbCam.lookAt(c); thumbR.render(thumbScene,thumbCam); const url=thumbR.domElement.toDataURL(); thumbScene.remove(grp_); grp_.traverse(c=>{ if(c.geometry) c.geometry.dispose(); });
     return thumbCache[key]=url; }catch(e){ return ''; } }
+
+function furnThumb(key){ const k='furn_'+key; if(thumbCache[k]) return thumbCache[k]; try{ if(!thumbR) thumb('pig'); const r=buildFurnModel(key); r.g.rotation.y=-.6; thumbScene.add(r.g);
+  const bb=new THREE.Box3().setFromObject(r.g); const c=bb.getCenter(new V()); thumbCam.position.set(c.x+1.1,c.y+1.0,c.z+1.9); thumbCam.lookAt(c); thumbR.render(thumbScene,thumbCam); const url=thumbR.domElement.toDataURL(); thumbScene.remove(r.g); return thumbCache[k]=url; }catch(e){ return ''; } }
