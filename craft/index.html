@@ -63,6 +63,13 @@ button{font-family:inherit;color:#fff;border:none;cursor:pointer}
 #miniShow{position:absolute;right:1.6vmin;top:12.6vmin}
 #bView{position:absolute;right:27vmin;top:12.6vmin}
 #bigmap{background:#000d;display:none;z-index:11;gap:1.4vmin}
+#tpRow{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center} #tpRow button{font-size:3vmin;font-weight:900;border-radius:2.4vmin;padding:1.4vmin 2.6vmin;background:#3a8aff;color:#fff;border:.5vmin solid #fff6} #tpRow #tpGo{background:#2ac0a0;font-size:3.4vmin} #tpRow #tpGo.dim{background:#fff2} #tpRow #tpClose{background:#fff3}
+#parentPg{background:#0a1020f0;display:none;z-index:15} #ppCard{background:#2b2f3a;border:.8vmin solid #7fe8ff;border-radius:4vmin;padding:3vmin 5vmin;max-width:min(92vw,900px);max-height:92vh;overflow:auto} #ppCard h2{font-size:5.4vmin;margin:0 0 1.4vmin} #ppCard p{font-size:3vmin;line-height:1.5}
+#ppCard input{font-size:5vmin;width:30vmin;text-align:center;border-radius:2vmin;border:none;padding:1vmin} .pph{font-size:3vmin;font-weight:900;margin:2vmin 0 1vmin;text-align:left} .ppbtns{display:flex;gap:1.2vmin;flex-wrap:wrap} .ppbtns .chip{font-size:3vmin;padding:1.2vmin 2.4vmin}
+.ppbox{background:#0004;border-radius:2vmin;padding:1.6vmin} .ppst{font-size:3.2vmin} .ppnote{opacity:.8;font-size:2.4vmin!important}
+.charwin{display:flex;gap:2vmin;margin-bottom:1.6vmin;align-items:stretch} .charL{flex:0 0 36%;background:radial-gradient(#4a6aa0,#1e2a48);border-radius:2.4vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1vmin}
+.charL img{width:100%;max-width:34vmin;aspect-ratio:1} .cstat{font-size:2.6vmin;font-weight:800;text-align:center} .charR{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.2vmin}
+.eqs{display:flex;align-items:center;gap:1.2vmin;background:#fff1;border:.5vmin solid #fff2;border-radius:2vmin;padding:1vmin 1.4vmin;font-size:2.3vmin;text-align:left} .eqs.on{border-color:#ffe14a;background:#ffe14a22} .eqs img{width:7vmin;height:7vmin;image-rendering:pixelated} .eqs .em{font-size:5.4vmin;width:7vmin;text-align:center;opacity:.55}
 #bigTitle{font-size:4vmin;font-weight:900} #bigC{width:min(80vh,92vw);height:min(80vh,92vw);border-radius:2vmin;border:.6vmin solid #fffa;image-rendering:pixelated} .bigleg{font-size:2.4vmin;font-weight:700;opacity:.9;padding:0 2vmin}
 #talkBtn.zoo{background:#2aa86aee}
 @media (max-aspect-ratio:3/2){ #topr{max-width:33vmin} #mini,#miniShow{top:23.4vmin} #bView{top:23.4vmin} }
@@ -213,11 +220,12 @@ button{font-family:inherit;color:#fff;border:none;cursor:pointer}
   <p style="font-size:2.6vmin;margin-top:3vmin;opacity:.7">태블릿을 가로로 들면 더 좋아요</p>
 </div>
 <div id="tmsg" class="full"><div class="card"><h2 id="tmT"></h2><p id="tmP"></p><button class="big" id="tmOk">알겠어요!</button></div></div>
-<div id="timeup" class="full"><div class="card"><h2 id="tuT">⏰ 1시간이 다 됐어요!</h2><p id="tuP"></p><p class="today" id="tuToday"></p><p>내일 또 만나요! 👋</p></div><button class="parent" id="parentBtn">👨‍👩‍👦 부모님</button></div>
+<div id="timeup" class="full"><div class="card"><h2 id="tuT">⏰ 오늘 게임 시간이 다 됐어요!</h2><p id="tuP"></p><p class="today" id="tuToday"></p><p>내일 또 만나요! 👋</p></div><button class="parent" id="parentBtn">👨‍👩‍👦 부모님</button></div>
 <div id="praise" class="full"><div class="card"><h2>🏆 최고야, 도윤!</h2><p id="prMain"></p><p id="prSub"></p><div class="medals" id="prMedals"></div><p class="today" id="prToday"></p></div><button class="again" id="againBtn"></button></div>
 <div id="dead" class="full"><h2>😵 앗! 쓰러졌어요</h2><button class="big" id="respawnBtn">다시 일어나기</button></div>
 <div id="loading" class="full">🗺️ 세계를 만드는 중…</div>
-<div id="bigmap" class="full"><div id="bigTitle"></div><canvas id="bigC" width="768" height="768"></canvas><div class="bigleg">⬆️ 도윤이 · 🔵 갈 곳 · 🔮 보스 제단 · 🛏️ 우리 집 · 💕 친구 · 사람 얼굴은 마을 사람 — 아무 데나 누르면 닫혀요</div></div>
+<div id="bigmap" class="full"><div id="bigTitle"></div><canvas id="bigC" width="768" height="768"></canvas><div class="bigleg">⬆️ 도윤이 · 🔵 갈 곳 · 🔮 보스 제단 · 🛏️ 우리 집 · 💕 친구 · 사람 얼굴은 마을 사람<br>✨ 지도를 누르면 📍 표시! 안 가 본 곳도 순간이동할 수 있어요</div><div id="tpRow"><button id="tpGo" class="dim">👆 지도를 눌러 갈 곳을 골라요</button><button id="tpHome">🛏️ 우리 집</button><button id="tpAltar">🔮 보스 제단</button><button id="tpClose">❌ 닫기</button></div></div>
+<div id="parentPg" class="full"><div class="card" id="ppCard"></div></div>
 <div id="panel" class="full"><div id="pbox"><div id="phead"><span id="ptitle"></span><button id="pclose">✕</button></div><div id="pbody"></div></div></div>
 <script src="js/sfx.js"></script>
 <script src="js/data.js"></script>

@@ -159,6 +159,35 @@ const ITEMS = {
   garmor:{n:'금 갑옷',t:'armor',ic:'armor',c:'#f5c518',def:.45},
   darmor:{n:'다이아몬드 갑옷',t:'armor',ic:'armor',c:'#5ce6e0',def:.6},
   farmor:{n:'용의 비늘 갑옷',t:'armor',ic:'armor',c:'#e0442a',def:.72},
+  // 새 무기
+  dagger:{n:'돌 단검',t:'weapon',ic:'dagger',c:'#9a9a9a',dmg:3,cd:.2,reach:3.6,kb:3,tier:1},
+  candy:{n:'왕사탕 방망이',t:'weapon',ic:'hammer',c:'#ff8ad8',dmg:5,cd:.35,reach:4,kb:12,tier:1},
+  wspear:{n:'나무 창',t:'weapon',ic:'spear',c:'#c8a070',dmg:4,cd:.55,reach:6,kb:5,tier:1},
+  ispear:{n:'철 창',t:'weapon',ic:'spear',c:'#e8e8e8',dmg:7,cd:.55,reach:6.3,kb:6,tier:3},
+  whammer:{n:'나무 망치',t:'weapon',ic:'hammer',c:'#b98a52',dmg:6,cd:.95,reach:4,kb:14,tier:1,area:1},
+  gaxe:{n:'금 도끼',t:'weapon',ic:'axe',c:'#f5c518',dmg:8,cd:.55,reach:4,kb:8,tier:3},
+  firesword:{n:'불꽃 검',t:'weapon',ic:'sword',c:'#ff6a2a',dmg:8,cd:.4,reach:4.4,kb:7,tier:4,fx:'fire',glow:1},
+  icesword:{n:'얼음 검',t:'weapon',ic:'sword',c:'#9fe8ff',dmg:7,cd:.4,reach:4.4,kb:7,tier:4,fx:'ice',glow:1},
+  scythe:{n:'뼈 큰 낫',t:'weapon',ic:'scythe',c:'#e8e0d0',dmg:10,cd:.7,reach:5,kb:9,tier:4,area:1},
+  dhammer:{n:'다이아몬드 망치',t:'weapon',ic:'hammer',c:'#5ce6e0',dmg:13,cd:.9,reach:4.2,kb:16,tier:4,area:1},
+  thunder:{n:'번개 망치',t:'weapon',ic:'hammer',c:'#ffe14a',dmg:15,cd:.8,reach:4.4,kb:18,tier:5,area:1,fx:'ice',glow:1},
+  crossbow:{n:'석궁',t:'bow',ic:'crossbow',c:'#7a5a3a',dmg:12,cd:.5},
+  // 머리 (투구)
+  lhelm:{n:'가죽 모자',t:'helmet',ic:'helmet',c:'#8a5a2b',def:.05},
+  ihelm:{n:'철 투구',t:'helmet',ic:'helmet',c:'#e8e8e8',def:.1},
+  ghelm:{n:'금 왕관 투구',t:'helmet',ic:'helmet',c:'#f5c518',def:.11},
+  dhelm:{n:'다이아몬드 투구',t:'helmet',ic:'helmet',c:'#5ce6e0',def:.14},
+  fhelm:{n:'용의 투구',t:'helmet',ic:'helmet',c:'#e0442a',def:.17},
+  // 발 (신발)
+  lboots:{n:'가죽 신발',t:'boots',ic:'boots',c:'#8a5a2b',def:.04,spd:.05},
+  iboots:{n:'철 신발',t:'boots',ic:'boots',c:'#e8e8e8',def:.07},
+  gboots:{n:'금 신발',t:'boots',ic:'boots',c:'#f5c518',def:.08,spd:.1},
+  dboots:{n:'다이아몬드 신발',t:'boots',ic:'boots',c:'#5ce6e0',def:.1,spd:.1},
+  fboots:{n:'바람 용 신발',t:'boots',ic:'boots',c:'#e0442a',def:.12,spd:.2},
+  // 방패
+  wshield:{n:'나무 방패',t:'shield',ic:'shield',c:'#b98a52',def:.05,blk:.25},
+  ishield:{n:'철 방패',t:'shield',ic:'shield',c:'#e8e8e8',def:.08,blk:.35},
+  dshield:{n:'다이아몬드 방패',t:'shield',ic:'shield',c:'#5ce6e0',def:.12,blk:.45},
   // 탄약
   arrow:{n:'화살',t:'ammo',e:'🏹'},
   // 재료
@@ -198,6 +227,13 @@ const RECIPES = [
   ['gsword',1,{gold:2,stick:1}], ['garmor',1,{gold:10}],
   ['dsword',1,{diamond:2,stick:1}], ['dpick',1,{diamond:3,stick:2}], ['daxe',1,{diamond:3,stick:2}], ['darmor',1,{diamond:12}],
   ['farmor',1,{firegem:6,scale:6,diamond:4}],
+  ['dagger',1,{cobble:1,stick:1}], ['wspear',1,{log:2,stick:3}], ['whammer',1,{log:4,stick:2}], ['candy',1,{honey:2,stick:1}],
+  ['ispear',1,{iron:3,stick:3}], ['gaxe',1,{gold:3,stick:2}], ['crossbow',1,{iron:2,string:3,stick:3}],
+  ['firesword',1,{iron:2,firegem:2,stick:1}], ['icesword',1,{iron:2,pearl:2,stick:1}], ['scythe',1,{iron:3,bone:4,stick:2}],
+  ['dhammer',1,{diamond:4,stick:2}], ['thunder',1,{star:3,iron:4,stick:2}],
+  ['lhelm',1,{leather:4}], ['ihelm',1,{iron:5}], ['ghelm',1,{gold:5}], ['dhelm',1,{diamond:5}], ['fhelm',1,{scale:6,firegem:2}],
+  ['lboots',1,{leather:3}], ['iboots',1,{iron:4}], ['gboots',1,{gold:4}], ['dboots',1,{diamond:4}], ['fboots',1,{scale:5,firegem:1}],
+  ['wshield',1,{log:4}], ['ishield',1,{iron:5,log:2}], ['dshield',1,{diamond:4,iron:2}],
   ['bread',1,{honey:1,berry:2}], ['cake',1,{honey:2,berry:3,apple:1}], ['mushstew',1,{log:1,cookie:1}],
 ];
 
@@ -466,10 +502,10 @@ const NPCS = {
 
 /* ---------- 상점 ---------- [아이템, 개수, 에메랄드 값] */
 const SHOPS = {
-  smith:[['wsword',1,1],['wpick',1,1],['ssword',1,2],['spick',1,2],['bow',1,3],['arrow',16,2],['larmor',1,4],['iron',3,3]],
+  smith:[['wsword',1,1],['wpick',1,1],['ssword',1,2],['spick',1,2],['bow',1,3],['arrow',16,2],['larmor',1,4],['iron',3,3],['wshield',1,2],['lhelm',1,2],['lboots',1,2],['dagger',1,1],['wspear',1,2]],
   cook:[['bread',3,1],['cookie',6,1],['cake',1,3],['steak',3,2],['honey',2,1]],
   trader:[['arrow',16,2],['net',1,2],['gold',3,4],['cpork',4,1],['bone',4,1],['fish',4,1]],
-  miner:[['ipick',1,4],['iarmor',1,8],['coal',8,1],['iron',4,3],['diamond',1,6]],
+  miner:[['ipick',1,4],['iarmor',1,8],['ihelm',1,5],['iboots',1,4],['ishield',1,5],['coal',8,1],['iron',4,3],['diamond',1,6]],
   dwarf:[['dsword',1,12],['dpick',1,12],['darmor',1,20],['arrow',32,3],['firegem',2,6]],
 };
 
