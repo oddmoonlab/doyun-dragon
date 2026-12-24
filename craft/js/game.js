@@ -910,12 +910,14 @@ function parentHome(){ const p=playState(); const base=Math.round((S.limit||3600
   <div class="ppbox"><div class="ppst">오늘 <b>${minTxt(used)}</b> 했어요 · 남은 시간 <b>${minTxt(left)}</b>${p.bonus?` (오늘 더 준 시간 ${minTxt(Math.round(p.bonus/60))})`:''}</div></div>
   <div class="pph">⏰ 하루 게임 시간 (매일 이만큼)</div><div class="ppbtns">${[20,30,45,60,90,120].map(m=>`<button class="chip${m===base?' on':''}" data-lim="${m}">${minTxt(m)}</button>`).join('')}</div>
   <div class="pph">🎁 오늘만 시간 더 주기</div><div class="ppbtns">${[10,15,30,60].map(m=>`<button class="chip" data-add="${m}">+${minTxt(m)}</button>`).join('')}<button class="chip" data-add="-10">−10분</button></div>
+  <div class="pph">✏️ 이름 (칭찬·안내에 나와요)</div><div class="ppbtns"><input id="ppName" maxlength="6" value="${S.name||'도윤'}" style="font-size:3.4vmin;width:28vmin"><button class="chip" id="ppNameOk">바꾸기</button></div>
   <div class="pph">🔁 오늘 쓴 시간</div><div class="ppbtns"><button class="chip" id="ppReset">처음부터 다시 (0분으로)</button></div>
   <p class="ppnote">10분·5분 전에 미리 알려 주고, 시간이 다 되면 알람이 울리며 멈춰요. 스스로 멈춘 횟수: 🏅 ${S.selfStops||0}번</p>
   <button class="big" id="ppDone">다 됐어요</button>`;
   const after=()=>{ const q=playState(), l=lim()-q.used; if(l>600) q.warn=0; else if(l>300) q.warn=Math.min(q.warn,1); else if(l>60) q.warn=Math.min(q.warn,2); lastTimerTxt=''; save(); parentHome(); };
   $('ppCard').querySelectorAll('[data-lim]').forEach(b=>b.onclick=()=>{ S.limit=+b.dataset.lim*60; sfx('ui_select'); toast(`⏰ 하루 ${minTxt(+b.dataset.lim)}으로 정했어요`,2); after(); });
   $('ppCard').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const q=playState(); q.bonus=Math.max(-(S.limit||3600)+60,(q.bonus||0)+(+b.dataset.add)*60); sfx(+b.dataset.add>0?'coin':'ui_click'); toast(+b.dataset.add>0?`🎁 오늘 ${minTxt(+b.dataset.add)} 더!`:'10분 줄였어요',2); after(); });
+  $('ppNameOk').onclick=()=>{ const v=$('ppName').value.trim(); if(!v) return; S.name=v; save(); sfx('ui_select'); location.reload(); };
   $('ppReset').onclick=()=>{ const q=playState(); q.used=0; q.warn=0; sfx('ui_select'); after(); };
   $('ppDone').onclick=closeParent; }
 function closeParent(){ $('parentPg').style.display='none'; const left=lim()-playState().used;
@@ -924,3 +926,17 @@ function closeParent(){ $('parentPg').style.display='none'; const left=lim()-pla
 $('parentBtn').onclick=openParent;
 arrangeHot(); renderHot();
 const _openSet=openSet; openSet=function(){ _openSet(); const b=$('sPar'); if(b) b.onclick=()=>{ closePanel(); openParent(); }; };
+
+/* ================= 이름 (친구 태블릿) ================= */
+if(!S.name&&(S.played||S.migrated||S.xp>0||S.lvl>1||Object.keys(S.dex).length)) S.name='도윤';
+function nameFix(t){ const N=S.name||'도윤'; if(N.includes('도윤')) return t; const c=N.charCodeAt(N.length-1); const jong=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;
+  return t.replace(/도윤이/g,jong?N+'이':N).replace(/도윤아/g,jong?N+'아':N+'야').replace(/도윤/g,N); }
+function fixNode(n){ if(n.nodeType===3){ if(n.nodeValue.includes('도윤')) n.nodeValue=nameFix(n.nodeValue); } else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'){ if(n.placeholder&&n.placeholder.includes('도윤')) n.placeholder=nameFix(n.placeholder); n.childNodes.forEach(fixNode); } }
+let nameObs=null;
+function applyName(){ const N=S.name||'도윤'; if(N.includes('도윤')) return; document.title=nameFix(document.title); fixNode(document.body);
+  if(!nameObs){ nameObs=new MutationObserver(ms=>{ ms.forEach(m=>{ if(m.type==='characterData') fixNode(m.target); else m.addedNodes.forEach(fixNode); }); }); nameObs.observe(document.body,{childList:true,subtree:true,characterData:true}); } }
+if(S.name) applyName();
+else { $('nameBox').style.display=''; const _st=$('startBtn').onclick;
+  $('startBtn').onclick=function(e){ const v=$('nameIn').value.trim(); if(!v){ $('nameIn').placeholder='이름을 써 줘요!'; $('nameIn').focus(); sfx('ui_error'); return; }
+    S.name=v; $('nameBox').style.display='none'; const ob=OUTFITS.find(o=>o.id==='basic'); if(ob) ob.n='기본 '+v; applyName(); save(); _st.call(this,e); }; }
+if(S.name){ const ob=OUTFITS.find(o=>o.id==='basic'); if(ob) ob.n='기본 '+S.name; }
