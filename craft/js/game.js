@@ -100,7 +100,7 @@ function reach(){ const it=heldItem(); return it&&it.reach?it.reach:4; }
 function updateTarget(){ _o.set(player.pos.x,player.pos.y+1.55,player.pos.z); _d.set(0,0,-1).applyQuaternion(fpQuat()); let off=0;
   if(S.set.view>1){ off=camera.position.distanceTo(_o); _o.copy(camera.position); }
   let hb=rayBlock(_o,_d,6+off); if(hb){ if(hb.t<off-.4) hb=null; else hb.t=Math.max(0,hb.t-off); } let best=null,bt=(hb?Math.min(hb.t,reach()+.3):reach()+.3)+off;
-  const test=(list,isNpc)=>{ for(const m of list){ if(m.pet&&!isNpc&&!heldTame()) continue; const pad=.15; const mn=[m.pos.x-m.w-pad,m.pos.y,m.pos.z-m.w-pad], mx=[m.pos.x+m.w+pad,m.pos.y+m.h,m.pos.z+m.w+pad]; const oo=[_o.x,_o.y,_o.z],dd=[_d.x,_d.y,_d.z];
+  const test=(list,isNpc)=>{ for(const m of list){ if(m.pet&&!isNpc&&!heldTame()) continue; const pad=m.w<.6?.4:.15; const mn=[m.pos.x-m.w-pad,m.pos.y-.1,m.pos.z-m.w-pad], mx=[m.pos.x+m.w+pad,m.pos.y+Math.max(m.h,1)+.1,m.pos.z+m.w+pad]; const oo=[_o.x,_o.y,_o.z],dd=[_d.x,_d.y,_d.z];
       let t0=0,t1=bt,ok=true; for(let a=0;a<3;a++){ if(Math.abs(dd[a])<1e-9){ if(oo[a]<mn[a]||oo[a]>mx[a]){ok=false;break;} } else { let ta=(mn[a]-oo[a])/dd[a], tb=(mx[a]-oo[a])/dd[a]; if(ta>tb){const q=ta;ta=tb;tb=q;} t0=Math.max(t0,ta); t1=Math.min(t1,tb); if(t0>t1){ok=false;break;} } }
       if(ok&&t0<bt){ bt=t0; best={m,isNpc}; } } };
   test(mobs,false); test(npcs,true);
@@ -742,7 +742,7 @@ function step(dt){
   // 배고픔
   hungerT+=dt*(moving?1.2:1); if(hungerT>55){ hungerT=0; if(S.food>0){ S.food--; updateStats(); saveDirty=true; } }
   if(S.food<=3&&!hungryWarn){ hungryWarn=true; toast('😣 배고파요! 🍖 먹기 버튼을 눌러요',3); } if(S.food>5) hungryWarn=false;
-  regenT+=dt; if(alive&&S.food>=6&&S.hp<maxHP()&&regenT>2.2){ regenT=0; S.hp++; updateStats(); }
+  regenT+=dt; if(alive&&S.food>=5&&S.hp<maxHP()&&regenT>1.6){ regenT=0; S.hp++; updateStats(); }
   if(alive&&S.food===0&&regenT>9){ regenT=0; if(S.hp>6) hurtPlayer(1,null); }
   // 생물
   for(let i=mobs.length-1;i>=0;i--){ const o=mobs[i]; if(!o.pet&&o!==bossMob&&o.pos.distanceTo(player.pos)>75){ dropBar(o); removeMob(o); continue; } updateMob(o,dt); }
@@ -751,8 +751,8 @@ function step(dt){
   spawnT+=dt; if(spawnT>5){ spawnT=0; if(mobs.filter(o=>o.d.k==='animal'&&!o.pet).length<16) spawnAnimal(); }
   insT+=dt; if(insT>7){ insT=0; if(mobs.filter(o=>o.d.k==='insect').length<5) spawnInsect(); }
   fishT+=dt; if(fishT>6){ fishT=0; if(mobs.filter(o=>o.d.k==='fish').length<8) spawnFish(); }
-  monT+=dt; if(monT>4){ monT=0; const under=colTop[Math.floor(player.pos.x)+Math.floor(player.pos.z)*W]>player.pos.y+4; const nMon=mobs.filter(o=>o.d.k==='monster'&&!o.minion).length;
-    if(S.set.zom&&alive&&!bossMob&&nMon<(isDay()&&!M.always?3:5)){ if(under) spawnMonster(true); else if(!isDay()||M.always||(M.dayMon&&Math.random()<.5)) spawnMonster(false); } }
+  monT+=dt; if(monT>4){ monT=0; const under=colTop[Math.floor(player.pos.x)+Math.floor(player.pos.z)*W]>player.pos.y+4; const nMon=mobs.filter(o=>o.d.k==='monster'&&!o.minion&&!o.pet).length;
+    if(S.set.zom&&alive&&!bossMob&&nMon<(isDay()&&!M.always?2:(under?3:4))){ if(under) spawnMonster(true); else if(!isDay()||M.always||(M.dayMon&&Math.random()<.5)) spawnMonster(false); } }
   updateProjs(dt); updateDrops(dt); updateOrbs(dt); updateParts(dt); updateFloats(dt); updateBuildQueue(dt); flushChunks();
   if(undoT>0){ undoT-=dt; $('undoBtn').style.display=undoT>0&&undoStack.length?'':'none'; }
   updateNear(); updateArrows(objective()); updateDisplays(dt); updateMini(dt); updateFurn(dt); updateSigns();
@@ -911,6 +911,7 @@ function parentHome(){ const p=playState(); const used=Math.floor(p.used/60), le
   <div class="ppbox"><div class="ppst">오늘 <b>${minTxt(used)}</b> 했어요 · 남은 시간 <b>${minTxt(left)}</b>${p.bonus?` (오늘 ${p.bonus>0?'더 준':'뺀'} 시간 ${minTxt(Math.round(Math.abs(p.bonus)/60))})`:''}</div></div>
   <div class="pph">⏰ 하루 게임 시간은 1시간이에요</div>
   <div class="pph">🎁 오늘만 시간 더 주기·빼기 (내일은 다시 1시간)</div><div class="ppbtns">${[10,15,30,60].map(m=>`<button class="chip" data-add="${m}">+${minTxt(m)}</button>`).join('')}</div><div class="ppbtns" style="margin-top:1vmin">${[10,15,30].map(m=>`<button class="chip" data-add="-${m}">−${minTxt(m)}</button>`).join('')}</div>
+  <div class="pph">🎁 엄마 선물 주기 (무기·방패·장비·음식)</div><div class="ppbtns"><button class="chip" id="ppGift" style="background:#ff8ad8;color:#2a1a2a">🎁 선물 고르기</button></div>
   <div class="pph">✏️ 이름 (칭찬·안내에 나와요)</div><div class="ppbtns"><input id="ppName" maxlength="6" value="${S.name||'도윤'}" style="font-size:3.4vmin;width:28vmin"><button class="chip" id="ppNameOk">바꾸기</button></div>
   <div class="pph">🔁 오늘 쓴 시간</div><div class="ppbtns"><button class="chip" id="ppReset">처음부터 다시 (0분으로)</button></div>
   <p class="ppnote">10분·5분 전에 미리 알려 주고, 시간이 다 되면 알람이 울리며 멈춰요. 스스로 멈춘 횟수: 🏅 ${S.selfStops||0}번</p>
@@ -918,6 +919,7 @@ function parentHome(){ const p=playState(); const used=Math.floor(p.used/60), le
   const after=()=>{ const q=playState(), l=lim()-q.used; if(l>600) q.warn=0; else if(l>300) q.warn=Math.min(q.warn,1); else if(l>60) q.warn=Math.min(q.warn,2); lastTimerTxt=''; save(); parentHome(); };
   $('ppCard').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const q=playState(); q.bonus=Math.max(-3600,(q.bonus||0)+(+b.dataset.add)*60); sfx(+b.dataset.add>0?'coin':'ui_click'); toast(+b.dataset.add>0?`🎁 오늘 ${minTxt(+b.dataset.add)} 더!`:`오늘 ${minTxt(-b.dataset.add)} 줄였어요`,2); after(); });
   $('ppNameOk').onclick=()=>{ const v=$('ppName').value.trim(); if(!v) return; S.name=v; save(); sfx('ui_select'); location.reload(); };
+  $('ppGift').onclick=()=>parentGift('weapon');
   $('ppReset').onclick=()=>{ const q=playState(); q.used=0; q.warn=0; sfx('ui_select'); after(); };
   $('ppDone').onclick=closeParent; }
 function closeParent(){ $('parentPg').style.display='none'; const left=lim()-playState().used;
@@ -940,3 +942,34 @@ else { $('nameBox').style.display=''; const _st=$('startBtn').onclick;
   $('startBtn').onclick=function(e){ const v=$('nameIn').value.trim(); if(!v){ $('nameIn').placeholder='이름을 써 줘요!'; $('nameIn').focus(); sfx('ui_error'); return; }
     S.name=v; $('nameBox').style.display='none'; const ob=OUTFITS.find(o=>o.id==='basic'); if(ob) ob.n='기본 '+v; applyName(); save(); _st.call(this,e); }; }
 if(S.name){ const ob=OUTFITS.find(o=>o.id==='basic'); if(ob) ob.n='기본 '+S.name; }
+
+/* 슬라임은 크게, 몹이 몰리면 밀어내기 */
+const _spawnMob2=spawnMob; spawnMob=function(type,x,y,z,opt){ const d=MOBS[type]; if(d&&d.ai==='slime'&&!(opt&&opt.size)) opt=Object.assign({},opt||{},{size:1.6}); return _spawnMob2(type,x,y,z,opt); };
+let pushCd=0;
+const _hurtPlayer2=hurtPlayer; hurtPlayer=function(n,src){ const r=_hurtPlayer2(n,src); const now=performance.now()/1000;
+  const near=mobs.filter(o=>keepOut(o)&&o.d.k!=='boss'&&o.pos.distanceTo(player.pos)<4); if(near.length>=3&&now>pushCd){ pushCd=now+7;
+    near.forEach(o=>{ const d=o.pos.clone().sub(player.pos); d.y=0; d.normalize(); o.kb.set(d.x*16,0,d.z*16); o.vel.y=5; o.atk=Math.max(o.atk||0,2); o.slow=2.5; });
+    sfx('swing_heavy'); burst(player.pos.x,player.pos.y+1,player.pos.z,0xffffff,24,5); toast('💨 휘익! 몰려든 몬스터를 밀어냈어요. 지금 빠져나가요!',2.5); }
+  return r; };
+
+/* ================= 엄마 선물 ================= */
+let giftCart={};
+const GIFT_CATS=[['weapon','⚔️ 무기',k=>['weapon','bow','staff'].includes(ITEMS[k].t)],['guard','🛡️ 방패·갑옷',k=>['shield','armor','helmet','boots'].includes(ITEMS[k].t)],
+  ['tool','⛏️ 도구',k=>['tool','net'].includes(ITEMS[k].t)||k==='arrow'],['food','🍰 음식',k=>ITEMS[k].t==='food'||ITEMS[k].f],['mat','💎 보석·재료',k=>['emerald','diamond','gold','iron','star','firegem','pearl','scale'].includes(k)]];
+function giftIcon(k){ const it=ITEMS[k]; return it.ic?`<img class="px" src="${iconURL(k)}" style="width:8vmin;height:8vmin;image-rendering:pixelated">`:`<div style="font-size:6vmin">${it.e||'🎁'}</div>`; }
+function parentGift(cat){ const C=GIFT_CATS.find(c=>c[0]===cat); const list=Object.keys(ITEMS).filter(k=>{ try{ return C[2](k); }catch(e){ return false; } });
+  const n=Object.values(giftCart).reduce((a,b)=>a+b,0);
+  let h=`<h2>🎁 엄마 선물 고르기</h2><div class="ppbtns" style="justify-content:center">${GIFT_CATS.map(c=>`<button class="chip${c[0]===cat?' on':''}" data-gc="${c[0]}">${c[1]}</button>`).join('')}</div>
+  <p style="font-size:2.6vmin;margin:1.4vmin 0">누를 때마다 1개씩 담겨요 · 담은 선물 <b>${n}개</b></p><div class="grid" style="max-height:44vh;overflow:auto">`;
+  list.forEach(k=>{ const it=ITEMS[k]; const c=giftCart[k]||0; const info=it.dmg?`공격 ${it.dmg}`:it.def!=null?`방어 ${Math.round(it.def*100)}%`:''; h+=`<div class="cell${c?' cur':''}" data-gk="${k}">${giftIcon(k)}<span>${it.n}</span><span class="cnt">${c?'🎁 '+c+'개':info||'가진 것 '+inv(k)}</span></div>`; });
+  h+=`</div><div class="btnrow" style="justify-content:center"><button class="big sm" id="gSend"${n?'':' disabled style="opacity:.5"'}>🎁 선물 보내기</button><button class="big gray sm" id="gClear">비우기</button><button class="big gray sm" id="gBack">← 돌아가기</button></div>`;
+  $('ppCard').innerHTML=h;
+  $('ppCard').querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>parentGift(b.dataset.gc));
+  $('ppCard').querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.gk; giftCart[k]=Math.min(99,(giftCart[k]||0)+(ITEMS[k].t==='food'||k==='arrow'?5:1)); sfx('pop'); parentGift(cat); });
+  $('gClear').onclick=()=>{ giftCart={}; parentGift(cat); }; $('gBack').onclick=parentHome;
+  $('gSend').onclick=()=>{ const g=giftCart; giftCart={}; if(!Object.keys(g).length) return; Object.entries(g).forEach(([k,c])=>addItem(k,c)); save(); closeParent(); setTimeout(()=>showGift(g),300); }; }
+function showGift(g){ sfx('quest'); for(let i=0;i<3;i++) setTimeout(()=>sfx('coin'),300+i*200); burst(player.pos.x,player.pos.y+1.5,player.pos.z,0xff8ad8,30,5);
+  let h='<div class="ending"><div class="em3">🎁</div><h3>엄마가 선물을 보냈어요!</h3><div class="grid">';
+  Object.entries(g).forEach(([k,c])=>{ h+=`<div class="cell cur">${giftIcon(k)}<span>${ITEMS[k].n}</span><span class="cnt">${c}개</span></div>`; });
+  h+='</div><p style="font-size:3vmin">무기와 장비는 🎒 가방 → 🧍 내 캐릭터에서 장착할 수 있어요. 엄마한테 고맙다고 말해요! 💕</p><button class="big" id="gOk">고마워요!</button></div>';
+  openPanel('🎁 선물 도착!',h,1); $('gOk').onclick=()=>{ closePanel(); openBag('char'); }; }

@@ -257,7 +257,7 @@ function killMob(o,byPlayer){ if(o.dead) return; o.dead=true;
   if(o.d.k==='boss') bossDefeated(o);
   (o.d.drop||[]).forEach(([it,mn,mx,ch])=>{ if(ch!=null&&Math.random()>ch) return; const n=mn+Math.floor(Math.random()*(mx-mn+1)); for(let i=0;i<n;i++) spawnDrop(it,o.pos.x,o.pos.y+.4,o.pos.z); });
   if(byPlayer){ gainXP(Math.max(1,Math.round(o.d.xp*(o.size||1)))); xpOrbs(o.pos,Math.min(8,1+o.d.xp/4|0)); if(!o.d.nodex){ const r=S.dex[o.type]||(S.dex[o.type]={n:0}); r.n++; if(r.n===1) newDex(o.type); } stat('kill',o.type); stat('kind',o.d.k); }
-  if(o.d.ai==='slime'&&o.size>.6){ for(let i=0;i<2;i++) spawnMob(o.type,o.pos.x+(Math.random()-.5),o.pos.y+.3,o.pos.z+(Math.random()-.5),{size:o.size/2,angry:true}); }
+  if(o.d.ai==='slime'&&o.size>1){ for(let i=0;i<2;i++) spawnMob(o.type,o.pos.x+(Math.random()-.5),o.pos.y+.3,o.pos.z+(Math.random()-.5),{size:.85,angry:true}); }
   removeMob(o); dropBar(o); saveDirty=true; }
 function explode(x,y,z,r,dmg){ sfx('explode',{pos:new V(x,y,z)}); for(let i=0;i<3;i++) burst(x,y,z,[0xffa020,0x555555,0xffe060][i],14,6);
   const d=Math.hypot(player.pos.x-x,player.pos.y+.8-y,player.pos.z-z); if(d<r+1) hurtPlayer(Math.round(dmg*(1-d/(r+1.5))),{pos:new V(x,y,z)});
