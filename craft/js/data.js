@@ -889,4 +889,5 @@ BLUEPRINTS.push(...TOWN);
 const NO_FLY=['nightcrow','vampbat','frostbat','mosquito','pirparrot','poisonmoth','cavebat','firebat','voidbat'];
 NO_FLY.forEach(k=>{ if(MOBS[k]) MOBS[k].nodex=1; });
 Object.values(MAPS).forEach(M=>{ if(M.monsters) M.monsters=M.monsters.filter(x=>!NO_FLY.includes(x[0])); if(M.dayMon) M.dayMon=M.dayMon.filter(k=>!NO_FLY.includes(k)); });
-Object.values(MOBS).forEach(d=>{ if(d.fly&&d.k==='monster') d.calm=1; });
+// 모든 몬스터는 먼저 공격하지 않아요 (도윤이가 먼저 때리면 싸워요). 보스와 보스 부하는 그대로
+Object.values(MOBS).forEach(d=>{ if(d.k==='monster') d.calm=1; });
