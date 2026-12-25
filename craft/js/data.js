@@ -884,3 +884,9 @@ const TOWN = [
       for(let y=18;y<25;y++) p(3,y,3,'i'); p(3,25,3,'X'); p(3,14,3,'T'); }},
 ];
 BLUEPRINTS.push(...TOWN);
+
+/* ---------- 날아다니는 몬스터 정리: 작은 벌레·박쥐·새 몬스터는 없애고, 나머지 날아다니는 몬스터는 먼저 때리지 않아요 ---------- */
+const NO_FLY=['nightcrow','vampbat','frostbat','mosquito','pirparrot','poisonmoth','cavebat','firebat','voidbat'];
+NO_FLY.forEach(k=>{ if(MOBS[k]) MOBS[k].nodex=1; });
+Object.values(MAPS).forEach(M=>{ if(M.monsters) M.monsters=M.monsters.filter(x=>!NO_FLY.includes(x[0])); if(M.dayMon) M.dayMon=M.dayMon.filter(k=>!NO_FLY.includes(k)); });
+Object.values(MOBS).forEach(d=>{ if(d.fly&&d.k==='monster') d.calm=1; });

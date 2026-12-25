@@ -169,7 +169,7 @@ function updateMob(o,dt){
   const d=o.d; const dx=player.pos.x-o.pos.x, dz=player.pos.z-o.pos.z, dy=player.pos.y-o.pos.y, dist=Math.hypot(dx,dz)||.01;
   let tx=0,tz=0,sp=0,ty=null;
   const peace=!S.set.zom&&d.k==='monster';
-  const hostile=!peace&&!o.pet&&(d.ai==='melee'||d.ai==='ranged'||d.ai==='bomber'||d.ai==='slime'||d.ai==='boss'||o.angry||(d.bite&&inWater(player)));
+  const hostile=!peace&&!o.pet&&(!d.calm||o.angry||o.minion)&&(d.ai==='melee'||d.ai==='ranged'||d.ai==='bomber'||d.ai==='slime'||d.ai==='boss'||o.angry||(d.bite&&inWater(player)));
   const wet=inWater(o);
   if(Math.random()<dt*.04&&dist<20&&d.snd&&d.k!=='boss') animalSnd(o);
   // --- 친구(펫) ---
@@ -246,7 +246,7 @@ function damageMob(o,dmg,src,byPlayer,crit){ if(o.dead) return;
   o.hp-=dmg; o.hurt=.22; setFlash(o,true);
   const sx=src?src.pos.x:player.pos.x, sz=src?src.pos.z:player.pos.z; const dx=o.pos.x-sx, dz=o.pos.z-sz, l=Math.hypot(dx,dz)||1;
   const kb=(byPlayer&&byPlayer.kb)||6; const res=o.d.k==='boss'?.15:1; o.kb.set(dx/l*kb*res,0,dz/l*kb*res); if(!o.d.fly&&o.d.k!=='boss') o.vel.y=4.2;
-  if(o.d.ai==='passive'||o.d.ai==='bug') o.flee=4; if(o.d.ai==='neutral') o.angry=true;
+  if(o.d.ai==='passive'||o.d.ai==='bug') o.flee=4; if(o.d.ai==='neutral'||o.d.calm) o.angry=true;
   if(byPlayer) floatText(o.pos.x,o.pos.y+o.h+.2,o.pos.z,(crit?'💥':'')+'-'+dmg,crit?'#ffe14a':'#ffffff');
   if(o.hp<=0) killMob(o,!!byPlayer);
 }
