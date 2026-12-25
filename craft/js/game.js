@@ -324,7 +324,7 @@ function openSet(){ const s=S.set; const sensN=s.sens<.8?'느리게':s.sens>1.2?
   <div class="row"><span>🎵 배경 음악</span><button class="tog${s.music?'':' off'}" id="sMus">${s.music?'켜짐':'꺼짐'}</button></div>
   <div class="row"><span>🕹️ 쉬운 조작 (한 손으로 걷고 돌기 · 자동 조준)</span><button class="tog${s.easy?'':' off'}" id="sEasy">${s.easy?'켜짐':'꺼짐'}</button></div>
   <div class="row"><span>👀 둘러보기 속도</span><button class="tog" id="sSens">${sensN}</button></div>
-  <div class="row"><span>👨‍👩‍👦 부모님 페이지 (게임 시간 정하기·더 주기)</span><button class="tog" id="sPar">열기</button></div>
+  <div class="row"><span>👨‍👩‍👦 부모님 페이지 (오늘 시간 더 주기·빼기)</span><button class="tog" id="sPar">열기</button></div>
   <div class="row"><span>🏃 시작 지점으로 돌아가기</span><button class="tog" id="sHome">이동</button></div>
   <div class="row"><span>🧹 이 지도 처음 모습으로</span><button class="tog off" id="sReset">다시 만들기</button></div>
   <div class="tip">진행 기록은 이 기기에 자동으로 저장돼요. 레벨 ${S.lvl} · 보스 ${S.bosses.length}/12 · 도감 ${dexCount()}/${DEX_LIST.length}</div>`;
@@ -899,24 +899,24 @@ $('bigmap').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopImmedi
   closeBig(); },true);
 
 /* ================= 부모님 페이지 ================= */
-function lim(){ return (S.limit||3600)+(playState().bonus||0); }
+delete S.limit;
+function lim(){ return 3600+(playState().bonus||0); }
 function minTxt(m){ return m>=60?(Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'')):m+'분'; }
 function openParent(){ const a=6+Math.floor(Math.random()*4), b=7+Math.floor(Math.random()*3), c=10+Math.floor(Math.random()*20); const ans=a*b+c;
   $('ppCard').innerHTML=`<h2>👨‍👩‍👦 부모님 페이지</h2><p>어른 확인 문제예요<br><b style="font-size:5vmin">${a} × ${b} + ${c} = ?</b></p><input id="pin" inputmode="numeric" autocomplete="off"><div class="btnrow" style="justify-content:center;margin-top:2vmin"><button class="big sm" id="pinOk">확인</button><button class="big gray sm" id="ppX">닫기</button></div>`;
   $('parentPg').style.display='flex'; paused=true; resetInput(); setTimeout(()=>$('pin').focus(),50);
   $('ppX').onclick=closeParent; $('pinOk').onclick=()=>{ if(+$('pin').value===ans) parentHome(); else { $('pin').value=''; $('pin').placeholder='다시'; sfx('ui_error'); } }; }
-function parentHome(){ const p=playState(); const base=Math.round((S.limit||3600)/60), used=Math.floor(p.used/60), left=Math.max(0,Math.ceil((lim()-p.used)/60));
+function parentHome(){ const p=playState(); const used=Math.floor(p.used/60), left=Math.max(0,Math.ceil((lim()-p.used)/60));
   $('ppCard').innerHTML=`<h2>👨‍👩‍👦 부모님 페이지</h2>
-  <div class="ppbox"><div class="ppst">오늘 <b>${minTxt(used)}</b> 했어요 · 남은 시간 <b>${minTxt(left)}</b>${p.bonus?` (오늘 더 준 시간 ${minTxt(Math.round(p.bonus/60))})`:''}</div></div>
-  <div class="pph">⏰ 하루 게임 시간 (매일 이만큼)</div><div class="ppbtns">${[20,30,45,60,90,120].map(m=>`<button class="chip${m===base?' on':''}" data-lim="${m}">${minTxt(m)}</button>`).join('')}</div>
-  <div class="pph">🎁 오늘만 시간 더 주기</div><div class="ppbtns">${[10,15,30,60].map(m=>`<button class="chip" data-add="${m}">+${minTxt(m)}</button>`).join('')}<button class="chip" data-add="-10">−10분</button></div>
+  <div class="ppbox"><div class="ppst">오늘 <b>${minTxt(used)}</b> 했어요 · 남은 시간 <b>${minTxt(left)}</b>${p.bonus?` (오늘 ${p.bonus>0?'더 준':'뺀'} 시간 ${minTxt(Math.round(Math.abs(p.bonus)/60))})`:''}</div></div>
+  <div class="pph">⏰ 하루 게임 시간은 1시간이에요</div>
+  <div class="pph">🎁 오늘만 시간 더 주기·빼기 (내일은 다시 1시간)</div><div class="ppbtns">${[10,15,30,60].map(m=>`<button class="chip" data-add="${m}">+${minTxt(m)}</button>`).join('')}</div><div class="ppbtns" style="margin-top:1vmin">${[10,15,30].map(m=>`<button class="chip" data-add="-${m}">−${minTxt(m)}</button>`).join('')}</div>
   <div class="pph">✏️ 이름 (칭찬·안내에 나와요)</div><div class="ppbtns"><input id="ppName" maxlength="6" value="${S.name||'도윤'}" style="font-size:3.4vmin;width:28vmin"><button class="chip" id="ppNameOk">바꾸기</button></div>
   <div class="pph">🔁 오늘 쓴 시간</div><div class="ppbtns"><button class="chip" id="ppReset">처음부터 다시 (0분으로)</button></div>
   <p class="ppnote">10분·5분 전에 미리 알려 주고, 시간이 다 되면 알람이 울리며 멈춰요. 스스로 멈춘 횟수: 🏅 ${S.selfStops||0}번</p>
   <button class="big" id="ppDone">다 됐어요</button>`;
   const after=()=>{ const q=playState(), l=lim()-q.used; if(l>600) q.warn=0; else if(l>300) q.warn=Math.min(q.warn,1); else if(l>60) q.warn=Math.min(q.warn,2); lastTimerTxt=''; save(); parentHome(); };
-  $('ppCard').querySelectorAll('[data-lim]').forEach(b=>b.onclick=()=>{ S.limit=+b.dataset.lim*60; sfx('ui_select'); toast(`⏰ 하루 ${minTxt(+b.dataset.lim)}으로 정했어요`,2); after(); });
-  $('ppCard').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const q=playState(); q.bonus=Math.max(-(S.limit||3600)+60,(q.bonus||0)+(+b.dataset.add)*60); sfx(+b.dataset.add>0?'coin':'ui_click'); toast(+b.dataset.add>0?`🎁 오늘 ${minTxt(+b.dataset.add)} 더!`:'10분 줄였어요',2); after(); });
+  $('ppCard').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ const q=playState(); q.bonus=Math.max(-3600,(q.bonus||0)+(+b.dataset.add)*60); sfx(+b.dataset.add>0?'coin':'ui_click'); toast(+b.dataset.add>0?`🎁 오늘 ${minTxt(+b.dataset.add)} 더!`:`오늘 ${minTxt(-b.dataset.add)} 줄였어요`,2); after(); });
   $('ppNameOk').onclick=()=>{ const v=$('ppName').value.trim(); if(!v) return; S.name=v; save(); sfx('ui_select'); location.reload(); };
   $('ppReset').onclick=()=>{ const q=playState(); q.used=0; q.warn=0; sfx('ui_select'); after(); };
   $('ppDone').onclick=closeParent; }
