@@ -319,7 +319,7 @@ function dexDetail(k){ const d=MOBS[k], r=S.dex[k], got=r&&r.n>0; sfx('ui_click'
 function newDex(k){ const d=MOBS[k]; sfx('ding'); toast(`📖 도감 등록! ${d.e} ${d.n}`,3); const n=dexCount(); if(Math.floor(n/10)>S.dexRw){ S.dexRw=Math.floor(n/10); addItem('emerald',5); setTimeout(()=>{ sfx('coin'); toast(`🎁 도감 ${S.dexRw*10}종 달성! 💚 에메랄드 5개`,3); },1500); } questCheck(); }
 // ---- 설정 ----
 function openSet(){ const s=S.set; const sensN=s.sens<.8?'느리게':s.sens>1.2?'빠르게':'보통';
-  const h=`<div class="row"><span>🧟 몬스터 나오기</span><button class="tog${s.zom?'':' off'}" id="sZom">${s.zom?'켜짐':'꺼짐'}</button></div>
+  const h=`<button class="big sm" id="sMain" style="width:100%;margin-bottom:1.6vmin;background:#3a8aff">🏠 처음 화면으로 나가기</button><div class="row"><span>🧟 몬스터 나오기</span><button class="tog${s.zom?'':' off'}" id="sZom">${s.zom?'켜짐':'꺼짐'}</button></div>
   <div class="row"><span>🔊 효과음</span><button class="tog${s.sound?'':' off'}" id="sSnd">${s.sound?'켜짐':'꺼짐'}</button></div>
   <div class="row"><span>🎵 배경 음악</span><button class="tog${s.music?'':' off'}" id="sMus">${s.music?'켜짐':'꺼짐'}</button></div>
   <div class="row"><span>🕹️ 쉬운 조작 (한 손으로 걷고 돌기 · 자동 조준)</span><button class="tog${s.easy?'':' off'}" id="sEasy">${s.easy?'켜짐':'꺼짐'}</button></div>
@@ -973,3 +973,8 @@ function showGift(g){ sfx('quest'); for(let i=0;i<3;i++) setTimeout(()=>sfx('coi
   Object.entries(g).forEach(([k,c])=>{ h+=`<div class="cell cur">${giftIcon(k)}<span>${ITEMS[k].n}</span><span class="cnt">${c}개</span></div>`; });
   h+='</div><p style="font-size:3vmin">무기와 장비는 🎒 가방 → 🧍 내 캐릭터에서 장착할 수 있어요. 엄마한테 고맙다고 말해요! 💕</p><button class="big" id="gOk">고마워요!</button></div>';
   openPanel('🎁 선물 도착!',h,1); $('gOk').onclick=()=>{ closePanel(); openBag('char'); }; }
+
+/* ================= 처음 화면으로 ================= */
+function goMain(){ closePanel(); cancelBuild(); player.sit=null; storePlayer(); save(); started=false; paused=true; resetInput(); musicSet(''); sfx('ui_close');
+  $('startBtn').textContent='이어서 모험하기!'; $('start').style.display='flex'; }
+const _openSet2=openSet; openSet=function(){ _openSet2(); const b=$('sMain'); if(b) b.onclick=goMain; };
