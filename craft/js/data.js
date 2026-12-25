@@ -891,3 +891,5 @@ NO_FLY.forEach(k=>{ if(MOBS[k]) MOBS[k].nodex=1; });
 Object.values(MAPS).forEach(M=>{ if(M.monsters) M.monsters=M.monsters.filter(x=>!NO_FLY.includes(x[0])); if(M.dayMon) M.dayMon=M.dayMon.filter(k=>!NO_FLY.includes(k)); });
 // 모든 몬스터는 먼저 공격하지 않아요 (도윤이가 먼저 때리면 싸워요). 보스와 보스 부하는 그대로
 Object.values(MOBS).forEach(d=>{ if(d.k==='monster') d.calm=1; });
+// 보스는 날지 않고 땅에서 싸워요 (하늘로 내리꽂기 대신 돌진)
+Object.values(MOBS).forEach(d=>{ if(d.k==='boss'&&d.fly){ d.fly=0; d.atk=d.atk.map(a=>a==='dive'?'charge':a==='summon:ghost'?'summon:ninjaskel':a); } });
